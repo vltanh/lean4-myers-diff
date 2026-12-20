@@ -17,3 +17,6 @@ verify:
 	diff -u local_checks.txt build/local_checks.txt
 	python3 check_local.py > build/uniform_checks.txt
 	diff -u uniform_checks.txt build/uniform_checks.txt
+	$(CXX) -std=c++17 -O3 -Wall -Wextra crosscheck.cpp -o build/crosscheck
+	build/crosscheck > build/crosscheck.txt
+	diff -u crosscheck.txt build/crosscheck.txt

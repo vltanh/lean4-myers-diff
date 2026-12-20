@@ -1,0 +1,2 @@
+4190209 ordered binary pairs, lengths 0 through 10
+45232844 successful comparisons agreed by layer, diagonal and cell.

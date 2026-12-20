@@ -19,13 +19,14 @@ Run `make verify` with Python 3, a C++17 compiler and diff available. The suppli
 | Program | Check | Reference output |
 |---|---|---|
 | check.cpp | Direct diagonal algorithm, completed triangle, independent LCS, self-matching statistic, path partition, periodic and unary inputs | check.txt |
+| crosscheck.cpp | Independent prefix LCS reconstruction of each successful comparison, including the stopping layer | crosscheck.txt |
 | verify_myers.py | Rational lower bound for the two-deletion example and direct identification of the initial run on short words | local_checks.txt |
 | check_local.py | Exact finite tail for the central scan over four uniform alphabets and the worked example in Figure 1 | uniform_checks.txt |
 
-The two large enumerations use different sample spaces and overlap on some input pairs. Their counts should be reported separately. The C++ program must be compiled with assertions enabled. Run Python without optimization so that its assertions remain active.
+The two C++ programs use the same ordered binary pairs. The uniform-tail enumeration uses a different sample space with some overlap. Keep the counts separate. Compile both C++ programs with assertions enabled. Run Python without optimization so that its assertions remain active.
 
 ## Scope
 
-The manuscript treats the full unpruned search in Figure 2 of Myers (1986), with unit insertions and deletions. It corrects the single-extension argument and proves the overall estimate. It separates the primary random-edit model from sampling two independent strings subject to an exact LCS length. The finite checks are reproducibility aids. No independent peer review or formal proof verification is claimed.
+The manuscript treats the full unpruned search in Figure 2 of Myers (1986), with unit insertions and deletions. It corrects the single-extension argument and proves the overall estimate. It separates the primary random-edit model from sampling two independent strings subject to an exact LCS length. The finite checks are reproducibility aids. The [Lean proof guide](../VERIFICATION.md) records the results checked by the kernel and the limits of that verification. External peer review remains separate.
 
 Section 2 and the linked bibliography document the principal antecedents. The earlier statement by Miller and Myers and the 1986 journal paper take priority for the aggregate asymptotic claim. No assertion of priority is made for the proof, the counterexamples or the extensions.

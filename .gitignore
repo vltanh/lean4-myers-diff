@@ -9,3 +9,6 @@
 # Verification binaries and generated test results
 /paper/build/
 __pycache__/
+
+# Lean build products and dependencies
+/.lake/
