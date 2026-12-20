@@ -1,0 +1,1177 @@
+\documentclass[11pt,reqno]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amssymb}
+\usepackage{tikz}
+\usepackage{xcolor}
+\definecolor{ink}{RGB}{0,74,87}
+\definecolor{tint}{RGB}{218,238,239}
+\usepackage[colorlinks=true,linkcolor=ink,citecolor=ink,urlcolor=ink,
+ pdftitle={On the expected running time of Myers's difference algorithm}]{hyperref}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{example}[theorem]{Example}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\numberwithin{equation}{section}
+\newcommand{\E}{\mathbb E}
+\newcommand{\lcs}{\operatorname{LCS}}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\ind}{\mathbf{1}}
+\newcommand{\doi}[2]{\href{https://doi.org/#1}{\emph{#2}}}
+\setlength{\emergencystretch}{2em}
+\raggedbottom
+\title[Expected time of Myers's difference algorithm]{On the expected running time of\\ Myers's difference algorithm}
+\date{December 19, 2026}
+\subjclass[2020]{Primary 68W40, 68W32. Secondary 68R15, 60C05}
+\keywords{Difference algorithm, longest common subsequence, edit distance, average-case analysis, self-matching}
+\begin{document}
+\begin{abstract}
+Myers (1986) gave an $O(N+M+D^2)$ expected-time bound for his greedy
+difference algorithm on words of lengths $N,M$ at insertion-deletion
+distance $D$. The proof assigns a geometric law to the number of
+matches outside a planted alignment in a single extension. Even the
+mean can fail. Two random deletions from a biased binary word give
+a limiting mean of $7/3$ in place of $5/3$. For fair bits, adaptive
+selection of a starting point gives $2/3$ in place of $1$. We prove
+the overall bound by partitioning the search table along an optimal
+edit script. In the random-edit model the expected time is
+$\Theta(1+N+M+\E[D^2])$ when the collision probability is bounded
+away from one. With high probability over the first word, the time
+bound holds simultaneously for every second word. We also prove the
+bound for independent words conditioned on their exact longest
+common subsequence length under a fixed nondegenerate letter law.
+\end{abstract}
+\maketitle
+
+\section{Introduction}\label{sec:intro}
+
+How many matches does a difference algorithm examine before it can
+certify that an edit script is shortest? Let $A$ and $B$ have lengths
+$N$ and $M$, let $L=\lcs(A,B)$ be the length of a longest common
+subsequence, and put
+\[
+                         D=N+M-2L .
+\]
+An optimal script uses $D$ insertions and deletions and matches $L$
+pairs. The greedy algorithm of Myers \cite{M} also examines matches
+on paths that it ultimately discards. Myers gave an expected-time
+bound of $O(N+M+D^2)$ under a random-edit model. For lengths of
+order $n$ and distance of order $\sqrt n$, this predicts linear work
+where the worst-case upper bound allows order $n^{3/2}$. We show
+that the probabilistic argument fails and give a proof of the bound.
+
+\subsection{The claim and the issue}
+We analyze Figure~2 of \cite[p.~257]{M}, with the full search limit,
+the printed diagonal order, and unit-cost comparisons. The algorithm
+maintains one furthest-reaching path for each diagonal at a given edit
+count. After an edit it compares successive letters until a mismatch
+or the end of a string. This maximal run of matches is called a
+\emph{snake}. Let $S$ denote the sum of the lengths of all snakes,
+including the initial run. The running time $T$ satisfies
+\begin{equation}\label{eq:cost}
+                         T=\Theta(1+D^2+S).
+\end{equation}
+The question is whether the repeated scans can make $S$ too large.
+
+In the primary model of \cite[Section~4.1]{M}, the letters of $A$
+are independent with common law $q=(q_x)$. Delete $\delta$ uniformly
+chosen positions and insert $\iota$ new independent letters with law
+$q$ in uniformly chosen positions. The surviving letters specify
+$m=N-\delta=M-\iota$ pairs, which we call the \emph{planted alignment}.
+We reserve $L$ for the true optimum. One can have $L>m$, so the
+distance $D$ need not equal the number $\delta+\iota$ of edits made
+by the generator.
+
+Let $X$ count the matches of a given extension outside the planted
+pairs. If $p=\sum_x q_x^2<1$, the calculation in \cite[p.~260]{M}
+uses
+\begin{equation}\label{eq:geometric}
+              \Pr(X=t)=(1-p)p^t,\qquad \E X=\frac{p}{1-p}.
+\end{equation}
+Fix the positions of the planted pairs. Two letters in any given
+unplanted pair agree with probability $p$. This marginal probability
+does not imply \eqref{eq:geometric}. Successive comparisons can share a
+random letter, and the algorithm selects its next starting position
+using earlier outcomes. Both effects matter.
+
+With two deletions from a binary source of law $(3/4,1/4)$, the mean
+for one extension tends to $7/3$, exceeding the predicted $5/3$.
+With independent fair bits another extension has limiting mean $2/3$,
+below the predicted $1$. Section~\ref{sec:local} establishes both
+discrepancies for whole classes of letter laws. The limits rule out
+truncation at the ends as an explanation.
+
+\subsection{Main results}
+We prove the aggregate estimate without using a distribution for any
+individual snake. Throughout, the alphabet is finite or countable.
+Say that $A$ satisfies the following condition for some $\alpha<1$.
+For every position $i$, every letter $x$, and every possible preceding
+word $a$ of positive probability,
+\begin{equation}\label{eq:source}
+                \Pr(A_i=x\mid A_1\cdots A_{i-1}=a)\le\alpha .
+\end{equation}
+For independent identically distributed letters, $p$ bounded away
+from one suffices, since $\max_x q_x\le\sqrt p$.
+
+\begin{theorem}[One random input]\label{thm:main}
+Under \eqref{eq:source}, for each $k>0$, with probability at least
+$1-(N+2)^{-k}$ over $A$, the inequality
+\begin{equation}\label{eq:uniform}
+        0\le S-L\le C_{\alpha,k}\bigl(D^2+D\log(N+2)\bigr)
+\end{equation}
+holds simultaneously for every finite word $B$. In particular,
+for fixed lengths and any conditional law of $B$ given $A$,
+\begin{equation}\label{eq:main}
+              \E T=\Theta_\alpha(1+N+M+\E[D^2]).
+\end{equation}
+For the primary random-edit model with $p$ bounded away from one,
+the right side of \eqref{eq:main} has the same order with $(\E D)^2$
+in place of $\E[D^2]$.
+\end{theorem}
+
+The word $B$ can therefore be chosen adversarially after all of $A$
+has been revealed. For fair bits, the $D\log N$ term is necessary
+in this simultaneous estimate at small distances. We also show that
+the probability that some $B$ forces $S>C(1+N+M+D^2)$ is
+$\exp(-\Theta_C(\sqrt N))$ for sufficiently large fixed $C$.
+
+Myers also considers two random words subject to an exact LCS
+constraint \cite[p.~260]{M}. We take the underlying words to be
+independent with the same letter law before conditioning. The
+conditioning can change the distribution of $A$, even at distance zero.
+
+\begin{theorem}[Prescribed LCS length]\label{thm:conditional}
+Let $A,B$ be independent words with i.i.d.\ letters of the same
+fixed nondegenerate law $q$. For any $\ell$ with $\Pr(L=\ell)>0$,
+put $d=N+M-2\ell$. Then
+\begin{equation}\label{eq:cond}
+              \E[T\mid L=\ell]=\Theta_q(1+N+M+d^2).
+\end{equation}
+The upper bound in \eqref{eq:uniform}, with $D=d$ and a constant
+depending on $q,k$, holds for the conditioned pair with probability
+at least $1-(N+2)^{-k}$.
+\end{theorem}
+
+The distinction between $S-L$ and the number of matches outside a
+designated alignment is important. The former measures the work in
+excess of one optimal traceback. The latter can count matches on that
+traceback. Our results settle the order of the running time and leave
+open a finer numerical estimate in the primary model.
+
+\subsection{Proof strategy}
+Index a state by the numbers of deletions and insertions it has used.
+An optimal script traces a path of $D+1$ states in the resulting
+triangle. We partition the other states into $D$ lists, each lying
+in one row or column. The sum of the snake lengths in a list is at
+most the progress of its last state beyond a prefix of the script.
+If this progress is large, two paths must match a long interval of
+one word to itself at distinct positions, missing at most $2D$ letters.
+Such intervals are unlikely under \eqref{eq:source}. This argument
+bounds the work of the entire table using a property of $A$ alone.
+
+Sections~\ref{sec:table}--\ref{sec:det} give the exact accounting, the
+counterexamples, and the deterministic inequality. Section~\ref{sec:one}
+proves Theorem~\ref{thm:main}. Section~\ref{sec:cond} bounds the
+probability of an exact LCS length in the high-similarity regime and
+proves Theorem~\ref{thm:conditional}. Section~\ref{sec:sharp} treats
+sharpness.
+
+
+\section{Prior work}\label{sec:prior}
+
+\subsection{Which parameter measures similarity?}
+The classical dynamic program of Wagner and Fischer \cite{WF}
+evaluates the costs of transforming pairs of prefixes. Restricting the
+operations to insertion and deletion gives the identity $D=N+M-2L$.
+Hirschberg \cite{H} showed how to recover a longest common subsequence
+in linear space by combining forward and backward computations.
+These results separate the cost of determining a distance from the
+space needed to recover a witness.
+
+Hunt and Szymanski \cite{HSz} measured the running time in terms of the
+number $R$ of equal-letter position pairs. For two words of length $n$,
+their bound is $O((R+n)\log n)$. The parameters $R$ and $D$ describe
+different features. A constant word compared with itself has $D=0$
+and $R=n^2$. Nakatsu, Kambayashi and Yajima \cite{NKY} used the
+deficit of the LCS from the shorter length. For lengths $m_0\le n_0$,
+write $P=m_0-L$. Their bound for positive $P$ is $O(n_0P)$.
+The identity
+\[
+                   D=2P+(n_0-m_0)
+\]
+explains why a guarantee in terms of $P$ can be appreciably stronger
+when the lengths differ.
+
+\subsection{Diagonal searches and the origin of the claim}
+Ukkonen \cite[Theorem~3 and pp.~112--113]{U} gave a diagonal
+recurrence for unit-cost edits and described its restriction to
+insertions and deletions. He exhibited inputs for which extension by
+direct comparison costs only $O(s^2+\min(N,M))$ in total, where $s$
+is his distance parameter. This is a best-case observation. It raises
+a distinct question about the frequency of such behavior.
+
+Miller and Myers \cite{MM} described a file comparison program in
+1985. Their time analysis already states the expected estimate under
+distributional assumptions and cites Myers's University of Arizona
+technical report 85-6. The journal article \cite{M} gives the
+probabilistic calculation examined here. Its basic search may extend
+past an input boundary and assigns no matches there. Its linear-space
+refinement recovers scripts recursively. A further variant uses a
+suffix tree and nearest common ancestors to answer extension queries,
+giving the worst-case bound
+$O((N+M)\log(N+M)+D^2)$ in the comparison model of that paper.
+An indexed extension can skip an entire snake in one query. Our
+variable $S$ counts the individual letter comparisons that this
+optimization avoids.
+
+Wu, Manber, Myers and Miller \cite[Section~3]{W} reorganized the search
+around $P$. They state an expected time $O(n_0+PD)$ and refer to the
+analysis in \cite{M} for the expected number of matched edges.
+The distinction matters when $P$ is small compared with $n_0-m_0$.
+Our proof accounts for the triangular set of states in Myers's
+Figure~2. A proof of the sharper $PD$ term for the traversal of
+\cite{W} would require an additional argument.
+
+\subsection{Later formulations and implementations}
+The expected quadratic dependence on distance remains in use.
+Groot Koerkamp and Ivanov \cite[Section~1.1.6]{GK} summarize it in
+their discussion of diagonal transitions. Groot Koerkamp \cite{G}
+describes the case of a random pair at a given distance. Gibson and
+Yu \cite{Y} cite the average bound with the length of a minimum edit
+script as parameter. Theorems~\ref{thm:main} and~\ref{thm:conditional}
+give separate meanings to the random and prescribed distances
+that occur in such formulations.
+
+The wavefront alignment algorithm of Marco-Sola et al.\ \cite{WFA}
+uses related furthest-reaching states with affine gap costs. Its
+recurrences keep extra information about open gaps. Our partition
+uses unit insertion and deletion counts and makes no assertion about
+the running time of the affine-gap search. Even in the unit-cost
+case, which states get visited depends on implementation details.
+Elder \cite{Elder} discusses trimming the diagonal range at the grid
+boundary. The jsdiff documentation \cite{J} records the resulting
+improvement for pure appends and truncations. This distinction
+explains the one-letter example in Section~\ref{sec:table}.
+
+\subsection{Random words, adversarial inputs, and self-matching}
+Chv\'atal and Sankoff \cite{CS} studied the expected LCS length of
+independent uniform random words. The small-distance regime of
+Theorem~\ref{thm:conditional} may be very rare under that law.
+An unconditional estimate for the typical LCS length gives little
+control over work conditional on a rare length. In the equal-length
+uniform setting the probability of an LCS threshold can also be
+expressed as an average ball volume in the fixed-length Levenshtein
+metric. Bar-Lev, Etzion and Yaakobi \cite{BEY} obtained exact results
+for radius one. Section~\ref{sec:cond} needs a lower bound
+for an exact distance, allowing unequal lengths, biased letters and
+growing distance. We count pairs with a unique optimal alignment.
+
+There is independent precedent for putting all the randomness on
+one side. Kuszmaul \cite{K} gives an approximation algorithm when one
+string satisfies a separation condition on disjoint blocks and an
+adversary may choose the other string. Our analysis of an exact search
+uses a different property, allowing the two lists of matched positions
+to overlap. Ganesh and Sy \cite{GS} give a high-probability $O(n\log n)$
+algorithm for a random binary word passed through an indel channel
+with sufficiently low mutation probabilities. They first estimate an
+alignment and then restrict a dynamic program. Here the second word
+in Theorem~\ref{thm:main} need not follow a channel, and the cost
+depends on the realized distance.
+
+Two structural ingredients have close antecedents. Haeupler and
+Shahrasbi \cite[Section~6]{HS} study monotone self-matchings and
+bound their probability on a random string by counting pairs of
+increasing index sets. We need to rule out almost complete
+self-matchings of long intervals even on small alphabets.
+Kociumaka, Porat and Starikovskaya \cite{KPS} connect low-cost
+disjoint alignments with compressibility. Cassis, Kociumaka and
+Wellnitz \cite[Lemmas~4.3--4.4 of the full version]{CKW} make the
+link to self-edit distance explicit by composing alignments that
+share no diagonal edge. We use this composition on two ranges of
+match ranks. The algorithm-specific step is to show that the sums
+of \emph{all} greedy increments can be bounded using only $D$ such
+comparisons with an optimal path.
+
+
+\section{What the basic search counts}\label{sec:table}
+Coordinates $(x,y)$ record how many letters of $A$ and $B$ have been
+consumed. A deletion increases $x$, an insertion increases $y$, and
+a match increases both by one when $A_{x+1}=B_{y+1}$. Positions in
+words are numbered from one. Following \cite[Fig.~2]{M}, we permit
+further edits past the boundary for bookkeeping and forbid matches
+there. The search examines layers $d=0,1,\ldots$ and within layer $d$
+visits diagonals $-d,-d+2,\ldots,d$.
+
+\subsection{Match counts as coordinates}
+A state with $i$ deletions and $j$ insertions belongs to layer $i+j$
+and diagonal $i-j$. A path with $f$ matches ends at $(i+f,j+f)$.
+Hence maximizing its first coordinate is equivalent to maximizing $f$.
+Write $F_{ij}$ for the match count at the end of the greedy extension,
+$U_{ij}$ for the count at its start, and $s_{ij}$ for its length.
+The loop of \cite{M} becomes
+\begin{align}
+ U_{00}&=0,\qquad
+ U_{ij}=\max\{F_{i-1,j},F_{i,j-1}\}\quad (i+j>0),\label{eq:rec}\\
+ F_{ij}&=U_{ij}+s_{ij}.\notag
+\end{align}
+Missing predecessors are omitted. Starting at $(i+U_{ij},j+U_{ij})$,
+the search follows the maximal run of available matches. It stops
+at the first state with $i+F_{ij}\ge N$ and $j+F_{ij}\ge M$. We use
+the natural empty-input convention, with one spare entry for the
+initialization of the diagonal array.
+
+\begin{lemma}\label{lem:time}
+$F_{ij}$ is the maximum number of matches of any path with edit counts
+$(i,j)$. The search stops at $(i,j)=(N-L,M-L)$ in edit counts.
+The number of visited states is exactly
+\begin{equation}\label{eq:states}
+                     \frac{D(D+1)}2+N-L+1.
+\end{equation}
+Consequently $S\ge L$ and \eqref{eq:cost} holds.
+\end{lemma}
+\begin{proof}
+For the first assertion induct on $i+j$. At the origin the initial
+run is maximal. Split any other path immediately after its last edit.
+By induction it has at most $U_{ij}$ matches there. If the final run
+takes the count beyond $U_{ij}$, it passes through the very point
+from which the greedy scan starts. That scan can follow the rest of
+the run. Conversely \eqref{eq:rec} realizes its count by a path.
+In particular $F$ is nondecreasing in each coordinate and $F_{ij}\le L$,
+since even the extended paths match letters only inside the grid.
+
+At a stop, $i+j\ge N+M-2F_{ij}\ge D$. An optimal path shows that
+$F_{N-L,M-L}=L$. Equality in the two preceding inequalities at
+layer $D$ forces both coordinates to end exactly at their boundaries.
+The first $D$ layers contain $D(D+1)/2$ states. In the last layer
+$i$ increases from zero to $N-L$, proving \eqref{eq:states}.
+
+Following the chosen predecessors back from the stopping state gives
+$L$ successful comparisons among those counted by $S$. Each state
+has constant overhead and at most one unsuccessful comparison.
+An optional linear initialization is absorbed since $N+M=2L+D$.
+\end{proof}
+
+\begin{remark}[A one-letter exception]\label{rem:unary}
+The separate assertion of linear time for $p=1$ in \cite[p.~260]{M}
+fails for the printed loop. On $A=x^n$, $B=x^{2n}$, the initial run
+uses $n$ matches and all subsequent runs are empty. Yet $D=n$, and
+\eqref{eq:states} gives $n(n+1)/2+1$ states. More generally, for
+one-letter inputs the time is
+$\Theta(1+N+M+(N-M)^2)$. This is consistent with the aggregate
+bound and with the documented effect of boundary pruning \cite{J}.
+\end{remark}
+
+
+\section{Two failures of the geometric calculation}\label{sec:local}
+A match is \emph{off the planted alignment} when its ordered pair of
+positions is absent from that alignment. Let $X_{ij}$ count such
+matches in the snake of state $(i,j)$. Both states considered below
+are reached on every input in the indicated experiment. We can
+therefore test \eqref{eq:geometric} without conditioning on a random
+visit to the state.
+
+\subsection{Comparisons that share letters}
+\begin{theorem}\label{thm:biased}
+Take $A$ of length $n$ with i.i.d.\ letters of a fixed nondegenerate
+law $q$, and delete two uniformly chosen positions to obtain $B$.
+For every $t\ge1$,
+\begin{align}
+ \lim_{n\to\infty}\Pr(X_{10}\ge t)&=\sum_x q_x^{t+1},\label{eq:biaslaw}\\
+ \lim_{n\to\infty}\E X_{10}&=\sum_x\frac{q_x^2}{1-q_x}
+                   \ \ge\ \frac{p}{1-p}.\label{eq:biasmean}
+\end{align}
+Equality in \eqref{eq:biasmean} holds exactly for a uniform law on
+its support.
+\end{theorem}
+\begin{proof}
+Write $i<j$ for the deleted positions, $m_u=\sum_x q_x^u$ and
+$\alpha=\max_x q_x<1$. The initial scan stops at a mismatch before
+position $j-1$ precisely when $A_i,\ldots,A_{j-1}$ are not all equal.
+Call this event $G$. Given $i,j$, its probability is $1-m_{j-i}$.
+
+On $G$ the first deletion by the algorithm skips the mismatching
+letter of $A$. The scan then follows planted pairs until the second
+deletion. Its comparisons from that point are
+\[
+          A_j=A_{j+1},\quad A_{j+1}=A_{j+2},\quad
+          A_{j+2}=A_{j+3},\ \ldots .
+\]
+These letters are independent of $G$, but $t$ successes require the
+same letter in all $t+1$ positions. Thus
+\[
+ \Pr(X_{10}\ge t,G\mid i,j)
+   =(1-m_{j-i})\,\ind_{\{t\le n-j\}}\,m_{t+1}.
+\]
+Both $j-i$ and $n-j$ tend to infinity in probability. The contribution
+on $G$ to the mean converges to $\sum_{t\ge1}m_{t+1}$ by the summable
+bound $m_{t+1}\le\alpha^t$.
+
+On $G^c$, if the first mismatch is at $h\ge j-1$, the initial scan
+has exposed letters at most through $A_{h+2}$. After skipping $A_h$,
+the first comparison is between $A_{h+1}$ and $A_{h+2}$. Each
+further success requires a fresh independent letter to agree with the
+preceding one. Even conditional on this history the expected number
+of successes is at most $\sum_{u\ge0}\alpha^u$. Exhaustion gives zero.
+Since $\Pr(G^c)\to0$, this contribution vanishes.
+
+Summing the limiting tails gives \eqref{eq:biasmean}. For a letter
+$Y$ of law $q$, the last sum is $\E[q_Y/(1-q_Y)]$ and $\E q_Y=p$.
+Strict convexity of $z/(1-z)$ gives the inequality and its equality
+condition.
+\end{proof}
+
+\begin{example}\label{ex:biased}
+Take $q=(3/4,1/4)$. Formula \eqref{eq:biasmean} gives $7/3$ while
+$p/(1-p)=5/3$. A finite contradiction already occurs for $n=256$.
+Restrict to $j-i\ge12$ and $j\le248$. Replacing $j$ by $j-11$
+shows that there are $\binom{237}2$ choices. The first eight tails give
+\[
+ \E X_{10}\ge
+ \frac{\binom{237}2}{\binom{256}2}(1-m_{12})\sum_{t=1}^8 m_{t+1}
+             >1.7489>\frac53 .
+\]
+\end{example}
+
+\subsection{Choosing a starting point from previous scans}
+Uniform letters remove the discrepancy in Theorem~\ref{thm:biased}.
+They do not justify \eqref{eq:geometric} at a state with two
+predecessors.
+
+\begin{theorem}\label{thm:uniformlaw}
+Let $A,B$ be independent uniform words on $\sigma\ge2$ letters,
+of lengths $n+3,n$. View the planted alignment as empty.
+Put $p=1/\sigma$. For $t\ge1$,
+\begin{equation}\label{eq:exact}
+ \Pr(X_{11}\ge t)=p^t(1-p)
+   \sum_{h=0}^{n-t-1}p^h
+     \left[(1-z_h)^2-\frac{1-z_h^2}{\sigma^2-1}\right],
+ \qquad z_h=p^{n-h-t}.
+\end{equation}
+An empty sum is zero. In particular,
+\begin{equation}\label{eq:uniformmean}
+ \lim_{n\to\infty}\E X_{11}
+      =\frac{1}{\sigma-1}\left(1-\frac{1}{\sigma^2-1}\right)
+      <\frac{1}{\sigma-1}.
+\end{equation}
+\end{theorem}
+\begin{proof}
+The length difference ensures $D\ge3$. Extend both inputs to infinite
+independent streams. If the initial run has length $h<n$, relabel
+the first mismatching letters $U_0,V_0$ and their tails
+$U_1,U_2,\ldots$ and $V_1,V_2,\ldots$. Given this mismatch the two
+tails are independent and uniform. Let $R$ and $R'$ count consecutive
+successes from $i=0$ in
+\[
+                     U_{i+1}=V_i,\qquad V_{i+1}=U_i ,
+\]
+respectively. Put $K=\max(R,R')$. The next scan at state $(1,1)$
+starts at $U_{K+1},V_{K+1}$ by \eqref{eq:rec}.
+
+For $b\ge1$, each of $R,R'$ reaches $b$ with probability $p^b$,
+and both do so with probability $p^{2b}$, since each joint step
+uses two fresh letters. Consequently
+\[
+                       \Pr(K<b)=(1-p^b)^2.
+\]
+A tie $R=R'=j$ has probability $p^{2j}(1-p)^2$. On joint successes
+the two letters interchange, so they remain distinct. At the two
+failures each new letter excludes one of two different values.
+Thus on a tie the first comparison of the next scan succeeds with
+probability $(\sigma-2)/(\sigma-1)^2$. In a strict ordering, say
+$R>R'$, the letter $U_{R+1}$ has been examined, but $V_{R+1}$
+is still fresh. The first comparison then succeeds with probability
+$p$. In both cases later comparisons use fresh pairs.
+
+For $t$ successes to fit in the shorter word we must have
+$K<b=n-h-t$. On that event both shifted runs have ended in the
+finite words, so the stream calculation applies exactly. If a shifted
+run hits the boundary before failing, it leaves too little space
+for $t$ successes. The probability of a tie with $K<b$ is
+\[
+             \frac{\sigma-1}{\sigma+1}(1-p^{2b}).
+\]
+Relative to the ordinary first-step probability $p$, a tie reduces
+the chance of success by a fraction $1/(\sigma-1)^2$. Multiplication
+by $p^t$ and averaging over $h$ with weights $(1-p)p^h$ gives
+\eqref{eq:exact}.
+
+For each fixed $t$ the tail converges to
+$p^t(1-1/(\sigma^2-1))$. It is bounded by $p^t$ for every $n$.
+Summing proves \eqref{eq:uniformmean}.
+\end{proof}
+
+For fair bits the tie probability in the infinite experiment is $1/3$.
+Every tie forces an immediate mismatch. This accounts for the
+limiting mean $2/3$.
+
+\begin{corollary}\label{cor:sparse}
+The limit \eqref{eq:uniformmean} still holds in the primary model
+when the planted length $m=o(n)$ and the lengths are $n+3,n$.
+For each fixed $\sigma$ there is also a constant $\rho>0$ such that
+$\E X_{11}$ stays bounded strictly below $1/(\sigma-1)$ uniformly
+for $m\le\rho n$ and all sufficiently large $n$.
+\end{corollary}
+\begin{proof}
+Consider the four runs at states $(0,0),(0,1),(1,0),(1,1)$, and let
+$V$ be the largest of their lengths. For a prescribed block of $u$
+comparisons along a diagonal, condition on the planted positions and
+the whole word $B$. Each unplanted position of $A$ in the block
+requires a fresh uniform match. If $J_i$ indicates that the $i$th
+position of this block in $A$ is planted, the probability of all
+agreements is at most
+\[
+  \E\prod_{i=1}^u\bigl(p+(1-p)J_i\bigr)
+       \le \bigl(p+(1-p)m/(n+3)\bigr)^u .
+\]
+Expand the product and use the fact that any specified $v$ positions
+are all planted with probability at most $(m/(n+3))^v$.
+
+If a run reaches $u$, the first such run starts after consuming at
+most $2u+2$ letters of either word. For $m\le n/2$, a union bound gives
+\[
+       \Pr(V\ge u)\le(2u+3)^2\bigl((1+p)/2\bigr)^u .
+\]
+It follows that $\E[V\ind_{\{V\ge u\}}]\to0$ uniformly.
+Simulate only the four scans on which $X_{11}$ depends, returning zero if any reaches $u$.
+The resulting truncated count uses at most the first $3u+3$ letters
+of each word. If none of these positions of $A$ is planted, the
+prefixes have exactly the independent law and no visited pair is
+planted. The exceptional probability is at most $(3u+3)m/(n+3)$.
+Thus the truncated means differ by at most $u(3u+3)m/(n+3)$.
+First choose $u$ large, then $m/n$ small. This proves convergence
+when $m=o(n)$ and preserves a positive fraction of the strict gap
+in \eqref{eq:uniformmean} for small fixed $\rho$.
+\end{proof}
+
+
+\section{A deterministic bound for the whole search}\label{sec:det}
+For a word $W$, an \emph{ordered self-matching} in an interval is a
+list of pairs $(u_s,v_s)$ in that interval with both index lists
+strictly increasing, $u_s\ne v_s$, and $W_{u_s}=W_{v_s}$. A position
+may occur in both lists. For an integer $h\ge0$ define
+\[
+ H_W(h)=\max_I\bigl\{|I|:\ I\text{ admits such a matching of size }
+                                      \ge |I|-h\bigr\},
+\]
+where $I$ ranges over contiguous intervals, including the empty one.
+Equivalently, one can omit at most $h$ positions from each of two
+copies of $I$ and match the remaining letters in order, without any
+letter matched to its own position.
+
+\begin{theorem}\label{thm:det}
+Let $S^+=\sum_{i+j\le D}s_{ij}$ count the successful comparisons
+if the last layer is completed. For every pair of words,
+\begin{equation}\label{eq:det}
+          L\le S\le S^+\le L+D\min\{H_A(2D),H_B(2D)\}.
+\end{equation}
+\end{theorem}
+\begin{proof}
+\emph{The path.}
+Choose any optimal script $Q$. Let $v_t=(a_t,b_t)$ be its edit
+counts after $t$ edits. Let $\lambda_t$ be its cumulative match count
+through the following run, including the initial run for $t=0$.
+Write $F(v_t)=F_{a_t,b_t}$ and similarly for $U,s$.
+Lemma~\ref{lem:time} gives $F(v_t)\ge\lambda_t$ and
+$F(v_D)=\lambda_D=L$. Since $U(v_t)\ge F(v_{t-1})$ for $t>0$,
+\begin{equation}\label{eq:path}
+             \sum_{t=0}^{D}s(v_t)\le F(v_D)=L .
+\end{equation}
+
+\emph{The lists.}
+Assign each remaining state $(i,j)$ to the largest $t$ such that
+$a_t\le i$ and $b_t\le j$. Such a $t$ exists since $v_0=(0,0)$,
+and $t<D$ since $i+j\le D$. When the next edit of $Q$ is a deletion,
+maximality forces $i=a_t$. When it is an insertion, maximality
+forces $j=b_t$. Thus the list $\mathcal R_t$ assigned to $t$ is
+\[
+ \mathcal R_t=
+ \begin{cases}
+  \bigl((a_t,b_t+k)\bigr)_{k=1}^{D-t}, &\text{next edit a deletion},\\
+  \bigl((a_t+k,b_t)\bigr)_{k=1}^{D-t}, &\text{next edit an insertion}.
+ \end{cases}
+\]
+Each list starts next to its path state. At every step $U$ is at
+least the preceding $F$ along this list, starting with $F(v_t)$.
+If $f$ is the last value of $F$, summing \eqref{eq:rec} along the list gives
+\begin{equation}\label{eq:list}
+        \sum_{z\in\mathcal R_t}s(z)
+                \le f-F(v_t)\le f-\lambda_t .
+\end{equation}
+It remains to bound this last difference independently of the list.
+
+\emph{Excluding shared matches.}
+Let $R$ be a path attaining $f$, and put $r=f-\lambda_t$. We can
+suppose $r>0$. No pair matched by $Q$ after rank $\lambda_t$ can
+occur in $R$. Indeed, suppose the next edit of $Q$ deletes from $A$.
+At such a shared pair $Q$ would have used at least $a_t+1$ deletions,
+whereas $R$ uses only $a_t$ in total. At a common point the difference
+between deletion and insertion counts is fixed by the coordinates.
+Thus $R$ would also have used fewer insertions there. Joining its
+prefix to the suffix of $Q$ would yield a shorter script. A prefix
+ending at a match is inside the grid, so the join is valid even
+when the end of $R$ is outside. The insertion case is symmetric.
+
+\emph{Producing a self-matching.}
+Consider the $r$ matches of ranks $\lambda_t+1,\ldots,f$ on each
+path. They exist on $Q$ because $f\le L$. The position of a rank-$s$
+match in either word lies between $s$ and $s+D$. The two sets of
+$B$ positions therefore have size $r$ in the interval
+\[
+                   [\lambda_t+1,\min(M,f+D)]
+\]
+of width at most $r+D$. They have at least $r-D$ common positions.
+For each such position, pair its two partners in $A$. They have
+equal letters and occur in increasing order. They are distinct by
+the preceding paragraph. All lie in
+$[\lambda_t+1,\min(N,f+D)]$, whose width $w$ satisfies
+$r\le w\le r+D$. We have at least $r-D\ge w-2D$ pairs. Hence
+$r\le H_A(2D)$. Exchanging the two words gives $r\le H_B(2D)$.
+Sum \eqref{eq:list} over $t$ and add \eqref{eq:path}. The two
+lower inequalities follow from Lemma~\ref{lem:time} and
+nonnegativity.
+\end{proof}
+
+\begin{figure}[tbp]
+\centering
+\begin{tikzpicture}[baseline=(current bounding box.center),x=0.84cm,y=-0.55cm,font=\small]
+ \foreach \k in {0,...,5}{
+    \node[font=\scriptsize] at (\k,-.86) {$\k$};
+    \node[font=\scriptsize] at (-.80,\k) {$\k$};
+ }
+ \node[font=\scriptsize] at (-.80,-.86) {$i\backslash j$};
+ \foreach \x/\y/\xx/\yy in {1/0/5/0,0/2/0/5,1/2/1/4,3/1/4/1,3/2/3/2}{
+   \draw[rounded corners=2pt,draw=ink!65,line width=.48pt,fill=tint]
+         (\x-.43,\y-.42) rectangle (\xx+.43,\yy+.42);
+ }
+ \foreach \x/\y/\v in {0/0/2,0/1/3,1/1/1,2/1/1,2/2/2,2/3/0}{
+   \fill[ink,rounded corners=1.5pt] (\x-.43,\y-.42) rectangle (\x+.43,\y+.42);
+   \node[white] at (\x,\y) {$\v$};
+ }
+ \foreach \x/\y/\v in {1/0/1,2/0/0,3/0/1,4/0/1,5/0/1,3/1/1,4/1/0,0/2/1,1/2/0,3/2/0,0/3/1,1/3/1,0/4/0,1/4/0,0/5/0}{
+  \node at (\x,\y) {$\v$};
+ }
+\end{tikzpicture}
+\hspace{1em}
+\begin{minipage}{.38\linewidth}
+\centering\small\renewcommand{\arraystretch}{1.17}
+$\begin{array}{c|cc}
+ t& \sum_{\mathcal R_t}s & f-F(v_t)\\ \hline
+ 0&4&4\\
+ 1&2&2\\
+ 2&1&2\\
+ 3&1&1\\
+ 4&0&0
+\end{array}$
+\end{minipage}
+\caption{The completed triangle of snake lengths $s_{ij}$ for
+$A=\mathtt{100100100100}$ and $B=\mathtt{10100011010}$.
+Dark cells follow an optimum with edits delete, insert, insert,
+delete, delete. Each outlined row or column is one list.
+The table gives the two sides of the first inequality
+in \eqref{eq:list}.}\label{fig:triangle}
+\end{figure}
+
+\begin{example}
+In Figure~\ref{fig:triangle} the path contributes
+$2+3+1+1+2+0=9=L$. The five lists contribute $4+2+1+1+0=8$,
+and $S=S^+=17$. The list $\mathcal R_2$ starts just below $(1,1)$.
+Its three runs have lengths $0,1,0$. The last value of $F$ is $8$,
+compared with $6$ at $(1,1)$. The inequality can be strict because
+a state may inherit more progress from its other predecessor.
+\end{example}
+
+
+\section{A single random input suffices}\label{sec:one}
+Fix $0<\alpha<1$ as in \eqref{eq:source}. Only $A$ will enter the
+probability estimate. We use a counting argument of the type
+appearing in \cite[Section~6]{HS}. Choose $\varepsilon\in(0,1/2)$ so small that
+\[
+ c=(1-\varepsilon)\log(1/\alpha)-2h(\varepsilon)>0,\qquad
+ h(x)=-x\log x-(1-x)\log(1-x).
+\]
+All logarithms are natural unless a base is shown.
+\begin{lemma}\label{lem:tail}
+Let $Z$ be the maximum width of any interval in $A$ with an ordered self-matching
+of size at least $(1-\varepsilon)$ times its width, or zero if none exists. For
+$z>0$,
+\[
+ \Pr(Z\ge z)\le N^2 e^{-cz},\qquad
+ H_A(h)\le\max\{Z,h/\varepsilon\}\quad(h\ge0).
+\]
+\end{lemma}
+\begin{proof}
+For fixed increasing index lists without identical pairs, the larger endpoints
+$\max(u_s,v_s)$ strictly increase. Reveal the string in order. Each larger
+endpoint must agree with an earlier letter, imposing a conditional probability at
+most $\alpha$ at a distinct time. The probability of all $r$ agreements is
+therefore at most $\alpha^r$. This argument permits a letter to appear in both
+lists.
+
+On a fixed interval of width $w$, it suffices to consider exactly
+$r=w-\lfloor\varepsilon w\rfloor$ pairs, by discarding extra pairs. A union bound
+gives
+$\binom wr^2\alpha^r\le e^{-cw}$ by the binary entropy bound. Sum over at most
+$N^2$ intervals. Finally, any interval witnessing $H_A(h)$ of width greater than
+$h/\varepsilon$ qualifies for $Z$.
+\end{proof}
+
+\begin{proof}[Proof of \eqref{eq:uniform} and \eqref{eq:main}]
+By Theorem~\ref{thm:det}, simultaneously for every $B$,
+\begin{equation}\label{eq:master}
+             S-L\le 2D^2/\varepsilon+DZ .
+\end{equation}
+Taking $z=(k+2)\log(N+2)/c$ proves \eqref{eq:uniform}. Integration of the tail,
+split at $2\log(N+2)/c$, gives $\E Z^2=O_\alpha(\log^2(N+2))$. Apply $2DZ\le
+D^2+Z^2$ before taking expectations. Since $\log^2(N+2)=O(N+1)$ and $2L+D=N+M$,
+the upper bound in \eqref{eq:main} follows. The matching lower bound follows from
+$S\ge L$ and the state count. This proof never conditions the first string on the
+observed $D$.
+Moreover, \eqref{eq:uniform} and $2D\log(N+2)\le D^2+\log^2(N+2)$
+give a time bound of order $1+N+M+D^2$ on the same event, for all $B$.
+\end{proof}
+
+\subsection{The second moment in the random-edit model}
+Here we justify replacing $\E[D^2]$ by $(\E D)^2$ in the \emph{time estimate} for the original random-edit model.
+This replacement can fail for an arbitrary choice of $B$. For
+instance, let $A$ consist of $N$ fair
+bits, and use a new symbol $x$. With probability $N^{-1/2}$ set
+$B=x^N$, and otherwise set $B=A$. Then $\E[D^2]=4N^{3/2}$ and
+$(\E D)^2=4N$. The special structure of the planted model rules out
+this discrepancy at the scale of the time bound.
+\begin{proposition}\label{prop:variance}
+For the planted model of \cite{M}, with $p$ bounded away from one, put $n=N+M$. Then
+\[
+     1+n+\E[D^2]=\Theta(1+n+(\E D)^2).
+\]
+\end{proposition}
+\begin{proof}
+For $n=0$ the claim is immediate. Let $m=N-\delta=M-\iota$ be the planted length.
+Choose a small constant $\eta>0$ depending only on the upper bound for $p$.
+Suppose first that $m<\eta n$. Delete the planted letters from both words,
+leaving two independent words of total length $v=n-2m$. Their distance $D'$
+satisfies $D\ge D'-2m$. For small fixed $\gamma>0$,
+\[
+ \Pr(D'\le\gamma v)
+ \le \sum_{j\le\gamma v}\binom vj p^{(v-j)/2}
+ \le \exp\{v[h(\gamma)+(1-\gamma)\log(p)/2]\}.
+\]
+Indeed, choosing $j$ omitted positions specifies all remaining pairs if the
+retained lengths agree. The exponent is negative for sufficiently small $\gamma$.
+Choosing $\eta$ so that $\gamma(1-2\eta)>2\eta$ gives $\E D=\Omega(n)$ for large
+$n$, which suffices since $D\le n$.
+
+Now suppose $m\ge\eta n$. In each word the numbers of extra letters in the $m+1$
+gaps around the planted letters form a uniform weak composition of the
+corresponding edit count. Generate each composition using a P\'olya urn. Start
+each gap with weight one. At each draw select a gap proportionally to its weight
+and increase that weight by one. For $s$ draws, each particular count vector
+$(c_i)$ has probability
+\[
+ \frac{s!}{\prod_i c_i!}\frac{\prod_i c_i!}{(m+1)\cdots(m+s)} ,
+\]
+which is constant. Use separate independent urns for the two words and independent extra letters within each gap.
+
+Expose the gap draws first. To compare two possible outcomes at draw $t$ of one
+word, couple all later draws by matching equal portions of the two weight
+vectors. With $\Delta$ half their $\ell_1$ difference and $W$ their common total,
+the next draws differ with probability $\Delta/W$. In that case the new
+difference is at most $\Delta+1$. Starting at one, its final expected value is at
+most
+\[
+          \prod_{u=t}^{s-1}(1+1/(m+1+u))
+               =\frac{m+1+s}{m+1+t}=O_\eta(1).
+\]
+Couple common letters and the first $\min(c_i,c'_i)$ extra letters within each
+gap identically. The two versions of the word differ by at most $2\Delta_{\rm
+final}$ edits. By the triangle inequality, conditional expectations of $D$ for
+the two outcomes differ by $O_\eta(1)$. After exposing both compositions, reveal
+the independent letters. Changing any one of them changes $D$ by at most four,
+including a letter shared by the two words. The successive conditional
+expectations of $D$ thus form a martingale with $O(n)$ bounded increments.
+Orthogonality gives $\Var D=O_\eta(n)$. This proves the proposition and the last
+assertion of Theorem~\ref{thm:main}.
+\end{proof}
+
+
+\section{Independent strings conditioned on their exact LCS}\label{sec:cond}
+Let the two words now be independently drawn from a fixed i.i.d.\ law $q$ having
+at least two positive masses. Why is Theorem~\ref{thm:main} insufficient?
+Conditioning on an exact LCS length can change even a one-letter marginal. For
+equal lengths, conditioning on $D=0$ gives each letter of the common word
+probability $q_x^2/p$. For positive distances one must additionally account for
+alignments of the same pair that overlap or have different lengths.
+
+Put
+\[
+ a=N-\ell,\quad b=M-\ell,\quad d=a+b,\quad
+ C_\ell=\binom Na\binom Mb,\quad q_x^*=q_x^2/p.
+\]
+A prescribed alignment of $\ell$ pairs succeeds with probability $p^\ell$. Given
+success, its matched letters are independent with law $q^*$ and the extra letters
+have law $q$, independently of the matched letters and of each other. Define
+$\alpha=\max_x\max(q_x,q_x^*)<1$ and use the constants of Lemma~\ref{lem:tail}
+for this $\alpha$. In this section $Z$ uses these constants.
+
+\subsection{The probability of an exact LCS length}
+A union bound on alignments will control the numerator of a conditional
+probability. The lower bound below ensures that the denominator cancels the
+principal factors of that union bound. The remaining penalty is at most
+exponential in $d$.
+
+\begin{lemma}\label{lem:volume}
+There are constants $K,C$ depending on $q$ such that, if $\ell\ge4Kd$,
+\[
+ C_\ell p^\ell e^{-Cd}\le \Pr(L=\ell)
+       \le\Pr(L\ge\ell)\le C_\ell p^\ell .
+\]
+\end{lemma}
+\begin{proof}
+The upper bound is the union bound over choices of the retained positions. For
+$d=0$ equality is immediate. Let $d\ge1$. We exhibit a family of alignments and
+bound below the probability that each is the unique optimum. Here an alignment is
+the set of matched pairs. The order of edits between two matches is immaterial.
+
+\emph{Counting alignments.} Choose $d$ distinct internal slots $g_1<\cdots<g_d$
+after matched letters, with $1\le g_i<\ell$ and $g_{i+1}-g_i\ge K$. Put one extra
+letter at each slot, choosing $a$ of the slots for $A$ and the rest for $B$. For
+integer $K\ge3$ their number is
+\[
+ \binom{\ell-1-(K-1)(d-1)}d\binom da
+        \ge \frac{(\ell/2)^d}{a!b!}\ge 4^{-d} C_\ell .
+\]
+The binomial count follows by replacing $g_i$ by $g_i-(i-1)(K-1)$.
+In the first binomial coefficient the smallest numerator factor is
+$\ell-1-K(d-1)\ge\ell/2$. The second inequality uses $N,M\le2\ell$.
+Given success of one such alignment, write $W$ for the common word of length
+$\ell$. Fix distinct letters $u,v$ of positive mass. Require each extra letter to
+be $v$ and both its matched neighbors in $W$ to be $u$. The conditional
+probability is $\beta^d$, where $\beta=(q_u^*)^2q_v>0$. The remaining coordinates
+of $W$ are independent with law $q^*$.
+
+\emph{A necessary condition for a competitor.} Compare the prescribed path with
+any different alignment of cost at most $d$. Cut at their shared matched pairs,
+including the start and end as boundaries. The costs in the pieces add, so in at
+least one differing piece the competitor spends at most the prescribed number $k$
+of edits. There is no shared matched pair in its interior. If $k=0$ the path is
+forced. If $k=1$, the length difference forces a single extra letter on the
+prescribed side. Moving that omission would require it to equal the adjacent
+matched letter in the direction of motion. This is impossible by the choice of
+$u,v$.
+
+Suppose $k\ge2$. The slots of this piece are consecutive, say $g_i,\ldots,g_j$
+with $j-i=k-1$. Consider the interval $I=(g_i,g_j]$ in $W$ of length $w\ge
+K(k-1)$. Of the $w$ corresponding letters in $A$, at most $k$ are unmatched by
+the competitor and at most $k$ are matched to extra letters of $B$. Each
+remaining letter at rank $x$ is matched to a base letter at rank $y$ with
+$|x-y|\le2k$. Indeed, measuring positions from the start of this piece, the
+competitor's coordinate difference is at most $k$ in absolute value, and the two
+prescribed extra-letter counts differ by at most $k$. At most $4k$ ranks $x$ near
+the ends of $I$ can thus match outside $I$.
+
+The remaining pairs inside $I$ avoid identical ranks because the paths have no
+common interior matched pair. Remove pairs touching any of the at most $2k$
+prescribed neighbor ranks in $I$, losing at most $4k$ further pairs. This leaves
+an ordered self-matching of size at least $w-10k$ entirely on unforced
+coordinates of $I$.
+
+\emph{Avoiding all such intervals.} Take $K\ge20/\varepsilon$. Then
+$10k\le\varepsilon w$. By the fixed-interval proof of Lemma~\ref{lem:tail}, the
+probability of such a matching is at most $e^{-cw}$ even with the neighbor
+letters fixed, since we use only free coordinates. The event depends on $r=j-i$
+consecutive blocks $(g_t,g_{t+1}]$, and these blocks are independent.
+
+Let $P_t$ be the probability of no such event within the first $t$ blocks, with
+$P_0=1$. If the first failure is at block $t$, some interval of the last $r$
+blocks fails and the first $t-r$ blocks are clean. For each $r$ these two
+necessary events are independent. Thus
+\[
+ P_t\ge P_{t-1}-\sum_{r=1}^t P_{t-r}e^{-cKr}.
+\]
+Increase $K$ until $\sum_{r\ge1}2^{r-1}e^{-cKr}\le1/2$. Induction gives $P_t\ge
+P_{t-1}/2$, since $P_{t-r}\le2^{r-1}P_{t-1}$. In particular
+$P_{d-1}\ge2^{-(d-1)}$.
+
+Each prescribed alignment is therefore the unique optimum with probability at
+least $p^\ell\beta^d 2^{-d}$. These events are disjoint for distinct alignments,
+and each forces $L=\ell$. Summing proves the lower bound with $C=\log(8/\beta)$.
+\end{proof}
+
+\subsection{From the alignment count to the running time}
+\begin{proof}[Proof of Theorem~\ref{thm:conditional}]
+If $\ell<4Kd$, both lengths are at most $(4K+1)d$, so \eqref{eq:det} gives
+$S-L=O_q(d^2)$ deterministically. Otherwise, a union bound over alignments and
+the conditional letter laws above give
+\[
+ \Pr(Z\ge z,L=\ell)\le C_\ell p^\ell N^2 e^{-cz}.
+\]
+Dividing by Lemma~\ref{lem:volume} shows that
+\[
+                  \Pr(Z\ge z\mid L=\ell)\le N^2 e^{Cd-cz}.
+\]
+In particular, choosing $z=(Cd+(k+2)\log(N+2))/c$ and applying
+\eqref{eq:master} proves the claimed tail bound. Integration yields
+$\E[Z\mid L=\ell]=O_q(d+\log(N+2))$. Thus
+\[
+             \E[S-L\mid L=\ell]=O_q(d^2+d\log(N+2)).
+\]
+Since $d\log(N+2)=O(d^2+N+1)$, Lemma~\ref{lem:time} gives
+\eqref{eq:cond}, including its lower bound.
+\end{proof}
+
+
+\subsection{The numerical estimate under conditioning}
+Myers derives a numerical upper estimate of
+$\binom{D+2}{2}p/(1-p)$ for matches outside the planted pairs in the primary
+model. He mentions only the same asymptotic results for the alternative model. We
+show why carrying the numerical estimate across would be incorrect. The case
+$D=1$ suffices.
+
+\begin{proposition}\label{prop:conditional}
+As the law ranges over finite alphabets, the ratio of $\E[S-L\mid L=n]$ to
+$3p/(1-p)$ on independent strings of lengths $n+1,n$ can be arbitrarily large,
+uniformly for $n\ge5$.
+\end{proposition}
+\begin{proof}
+Fix an integer $m\ge64$. Give two letters mass $1/m$ each and give $m(m-2)$ other
+letters mass $1/m^2$ each. Then $p=(3-2/m)/m^2$ and each of the two distinguished
+letters has $q^*$-mass greater than $1/3$. On $L=n$, $D=1$.
+
+For $0\le r\le n-2$, consider the alignment deleting $A_{r+1}$. Require that it
+succeeds, that its extra letter is one of the two distinguished letters $x$, and
+that $B_{r+1},B_{r+2}$ are the other distinguished letter and $x$, in that order.
+These events are disjoint over $r$ because their first mismatch is at $r+1$. Each
+has probability at least $p^n\,2/(9m)$. In the first state of layer one, the
+algorithm skips a letter of $B$ and gains at least one match. The other state
+finishes the deletion alignment. Thus $S-L\ge1$. Since $\Pr(L=n)\le(n+1)p^n$,
+\[
+ \E[S-L\mid L=n]\ge\frac{n-1}{n+1}\frac{2}{9m}
+       \ge\frac{4}{27m},\qquad \frac{3p}{1-p}\le\frac{9}{m^2-3}.
+\]
+The ratio diverges with $m$. To relate this to the work outside
+any one designated alignment, observe that a given matched pair is
+traversed at most once. Indeed, on returning to the same diagonal
+from $(i,j)$ to $(i+1,j+1)$, the new start has $U_{i+1,j+1}\ge F_{ij}$
+and both coordinates have increased. Thus at most $L$ of the $S$
+matches can belong to a designated alignment.
+\end{proof}
+
+
+\section{Sharpness for a second word chosen after the first}\label{sec:sharp}
+For small distances, the $D\log N$ term in \eqref{eq:uniform} is necessary when
+the second string can depend on the first. The same examples give the rate at
+which the probability of a large excess decays.
+\begin{lemma}\label{lem:period}
+Let $1\le d<h$, $A=0^d(01)^h$ and $B=(01)^h$. Then $D=d$, $L=2h$ and
+$S=(d+1)(2h-d)$. Adding any common prefix and suffix preserves $D=d$ and gives
+$S-L\ge d(2h-d-1)$.
+\end{lemma}
+\begin{proof}
+The length difference is attained by deleting the $d$ zeros. We show by induction that $F_{ij}=j+1$ for $i+j<d$.
+The initial run has length one. If $i=0$ and $0<j<d$, the scan
+starts at $(j,2j)$ and adds one zero. For $i>0$ the predecessor
+$(i-1,j)$ already supplies $j+1$ matches, and the scan starts at
+$(i+j+1,2j+1)$. The next zero of $A$ is opposite a one of $B$.
+Thus only the first state of each of the first $d$ layers adds a
+match, giving $d$ successes in all.
+
+At layer $d$, the state $i=0$ starts at $(d,2d)$ and adds $2h-2d$ matches. Each
+state with $i>0$ starts at $(d+1,2j+1)$ and adds $2h-2j-1$ matches. All are
+visited because the terminating state is $(d,0)$ in edit counts. In particular,
+\[
+            S=d+2h-2d+\sum_{j=0}^{d-1}(2h-2j-1)
+                       =(d+1)(2h-d).
+\] A common prefix is consumed initially, shifting all coordinates. A common
+suffix cannot affect any earlier layer and can only extend the runs on the last
+layer. The terminating state consumes the full suffix, accounting for its
+contribution to $L$.
+\end{proof}
+
+\begin{corollary}
+For $A$ consisting of $N$ independent fair bits and $h=\lfloor(\log_2
+N)/6\rfloor$, with probability at least $1-\exp(-\Omega(\sqrt N/\log N))$ the
+following holds for every $1\le d<h$. Some $B$ obtained by deleting $d$ letters
+from $A$ satisfies $S-L\ge dh$. Moreover, for each sufficiently large fixed $C$,
+\[
+ \Pr_A\{\exists B:\ S>C(1+N+M+D^2)\}=\exp(-\Theta_C(\sqrt N)).
+\]
+\end{corollary}
+\begin{proof}
+Test disjoint blocks of length $3h-1$ for $0^{h-1}(01)^h$. Each trial succeeds
+with probability $2^{-(3h-1)}\ge N^{-1/2}$. A success supplies the example of
+Lemma~\ref{lem:period} for every $d<h$, by including the unused zeros in the
+common prefix.
+
+For the upper tail, on $Z\le\sqrt N$ apply \eqref{eq:master} and $2D\sqrt N\le
+D^2+N$. The exceptional probability is at most $N^2e^{-c\sqrt N}$. For the
+reverse bound take $d=\lfloor\sqrt N\rfloor$ and $h=\lceil(4C+4)\sqrt N\rceil$.
+Prescribing just the first $d+2h$ letters as in the lemma costs probability
+$2^{-(d+2h)}$. For large $N$, deleting those $d$ zeros gives the required strict
+inequality, since $M=N-d$.
+\end{proof}
+
+
+\section{Consequences and open questions}\label{sec:close}
+
+The geometric calculation makes two predictions at different scales.
+It specifies a mean for an individual extension and uses that mean
+to estimate the total running time. Theorems~\ref{thm:biased}
+and~\ref{thm:uniformlaw} refute the first prediction in opposite
+directions. Theorem~\ref{thm:det} makes the second prediction
+accessible by a different route. A large sum along one of the lists
+forces an almost complete self-matching of a long interval in each
+input. The simultaneous guarantee follows because one word alone
+can rule this out.
+
+Three questions remain.
+
+\smallskip
+\noindent\emph{Off-alignment matches.}
+Let $X_{\rm all}$ count all successful comparisons outside the
+planted pairs, including the initial run. In the primary model, one
+precise interpretation of the numerical estimate on p.~260 of
+\cite{M} is
+\[
+       \E X_{\rm all}\ \le\
+           \frac{p}{1-p}\,\E\!\left[\binom{D+2}{2}\right].
+\]
+Is this inequality valid? A failure of \eqref{eq:geometric} in one
+state does not decide it. The estimate for $S-L$ controls a different
+quantity, and Proposition~\ref{prop:conditional} concerns a different
+sampling law.
+
+\smallskip
+\noindent\emph{Unbalanced lengths.}
+Can a partition adapted to the traversal in \cite{W} recover its
+stated expected $O(n_0+PD)$ bound under the precise assumptions of
+the primary model? The difficulty is to exploit the smaller parameter
+$P$ when the length discrepancy accounts for most of $D$.
+
+\smallskip
+\noindent\emph{Uniformity under conditioning.}
+In Theorem~\ref{thm:conditional} the constants depend on $q$ through
+both the tilted letter law and the probability of isolating an edit.
+Can the time bound be made uniform over all laws satisfying
+$p\le p_0<1$? In contrast to the primary model, the largest mass of
+the tilted law can approach one under this condition.
+
+\appendix
+\section{Finite checks}\label{sec:checks}
+The proofs above do not use exhaustive search. The supplementary
+programs test the recurrences and the exact finite formulas.
+
+The C++17 program \texttt{check.cpp} runs the diagonal loop and a
+separate LCS dynamic program on every ordered pair of binary words of
+lengths zero through ten. There are $2047^2=4{,}190{,}209$ pairs.
+For each interval it computes the maximum size of a self-matching
+by forbidding matches to the identical position in a second dynamic
+program. It checks \eqref{eq:states}, \eqref{eq:det}, and the list
+bounds for an optimal script selected independently of the greedy
+search. The largest observed $S^+-L$ was $23$. The program also
+checks $2{,}160$ instances of Lemma~\ref{lem:period} with common
+prefixes and suffixes, and the one-letter count for $1\le n\le120$.
+
+The Python program \texttt{verify\_myers.py} verifies
+Example~\ref{ex:biased} by rational arithmetic and checks its run
+description on short binary inputs. The companion
+\texttt{check\_local.py} checks Figure~\ref{fig:triangle} and
+\eqref{eq:exact}. For $\sigma=2,3,4,5$ it enumerates all independent
+input pairs of lengths $n+3,n$ from $n=0$ through $8,5,3,3$,
+respectively. On these $4{,}806{,}774$ pairs the frequencies
+under complete enumeration agree exactly with every finite tail
+in \eqref{eq:exact}.
+
+\begin{thebibliography}{99}
+\bibitem{BEY} D. Bar-Lev, T. Etzion, and E. Yaakobi,
+\doi{10.1109/TIT.2022.3227128}{On the size of balls and anticodes of small diameter under the fixed-length Levenshtein metric},
+IEEE Trans. Inform. Theory \textbf{69} (2023), no.~4, 2324--2340.
+
+\bibitem{CKW} A. Cassis, T. Kociumaka, and P. Wellnitz,
+\doi{10.1109/FOCS57990.2023.00135}{Optimal algorithms for bounded weighted edit distance},
+64th IEEE Sympos. Foundations of Computer Science (FOCS), 2023,
+2177--2187. \href{https://arxiv.org/abs/2305.06659}{Full version, arXiv:2305.06659}.
+
+\bibitem{CS} V. Chv\'atal and D. Sankoff,
+\doi{10.2307/3212444}{Longest common subsequences of two random sequences},
+J. Appl. Probab. \textbf{12} (1975), no.~2, 306--315.
+
+\bibitem{Elder} R. Elder,
+\href{https://blog.robertelder.org/diff-algorithm}{\emph{Myers diff algorithm---code and interactive visualization}},
+online article, accessed December 19, 2026.
+
+\bibitem{GS} A. Ganesh and A. Sy,
+\doi{10.4230/LIPIcs.WABI.2020.17}{Near-linear time edit distance for indel channels},
+20th Internat. Workshop on Algorithms in Bioinformatics (WABI),
+LIPIcs \textbf{172} (2020), 17:1--17:18.
+
+\bibitem{Y} S. Gibson and Y. W. Yu,
+\doi{10.1093/bioinformatics/btag312}{Incorporating indel channels into average-case analysis of seed-chain-extend},
+Bioinformatics \textbf{42} (2026), suppl.~1, btag312.
+
+\bibitem{G} R. Groot Koerkamp,
+\doi{10.3929/ethz-c-000783091}{Optimal throughput bioinformatics},
+doctoral dissertation, ETH Z\"urich, 2025.
+
+\bibitem{GK} R. Groot Koerkamp and P. Ivanov,
+\doi{10.1093/bioinformatics/btae032}{Exact global alignment using A* with chaining seed heuristic and match pruning},
+Bioinformatics \textbf{40} (2024), no.~3, btae032.
+
+\bibitem{HS} B. Haeupler and A. Shahrasbi,
+\doi{10.1145/3055399.3055498}{Synchronization strings: codes for insertions and deletions approaching the Singleton bound},
+49th ACM Sympos. Theory of Computing (STOC), 2017, 841--854.
+
+\bibitem{H} D. S. Hirschberg,
+\doi{10.1145/360825.360861}{A linear space algorithm for computing maximal common subsequences},
+Commun. ACM \textbf{18} (1975), no.~6, 341--343.
+
+\bibitem{HSz} J. W. Hunt and T. G. Szymanski,
+\doi{10.1145/359581.359603}{A fast algorithm for computing longest common subsequences},
+Commun. ACM \textbf{20} (1977), no.~5, 350--353.
+
+\bibitem{J} jsdiff contributors,
+\href{https://github.com/kpdecker/jsdiff}{\emph{jsdiff}},
+project README, discussion of off-grid diagonals,
+accessed December 19, 2026.
+
+\bibitem{KPS} T. Kociumaka, E. Porat, and T. Starikovskaya,
+\doi{10.1109/FOCS52979.2021.00090}{Small-space and streaming pattern matching with $k$ edits},
+62nd IEEE Sympos. Foundations of Computer Science (FOCS 2021),
+885--896.
+
+\bibitem{K} W. Kuszmaul,
+\doi{10.1137/1.9781611975482.71}{Efficiently approximating edit distance between pseudorandom strings},
+30th ACM--SIAM Sympos. Discrete Algorithms (SODA), 2019, 1165--1180.
+
+\bibitem{WFA} S. Marco-Sola, J. C. Moure, M. Moreto, and A. Espinosa,
+\doi{10.1093/bioinformatics/btaa777}{Fast gap-affine pairwise alignment using the wavefront algorithm},
+Bioinformatics \textbf{37} (2021), no.~4, 456--463.
+
+\bibitem{MM} W. Miller and E. W. Myers,
+\doi{10.1002/spe.4380151102}{A file comparison program},
+Software Pract. Exper. \textbf{15} (1985), no.~11, 1025--1040.
+
+\bibitem{M} E. W. Myers,
+\doi{10.1007/BF01840446}{An $O(ND)$ difference algorithm and its variations},
+Algorithmica \textbf{1} (1986), 251--266.
+\href{https://gi.cebitec.uni-bielefeld.de/_media/teaching/2013summer/818myers-1986-difference-algorithm.pdf}{Journal scan}, Fig.~2 and Section~4.1.
+
+\bibitem{NKY} N. Nakatsu, Y. Kambayashi, and S. Yajima,
+\doi{10.1007/BF00264437}{A longest common subsequence algorithm suitable for similar text strings},
+Acta Inform. \textbf{18} (1982), 171--179.
+
+\bibitem{U} E. Ukkonen,
+\doi{10.1016/S0019-9958(85)80046-2}{Algorithms for approximate string matching},
+Inform. and Control \textbf{64} (1985), 100--118.
+
+\bibitem{WF} R. A. Wagner and M. J. Fischer,
+\doi{10.1145/321796.321811}{The string-to-string correction problem},
+J. ACM \textbf{21} (1974), no.~1, 168--173.
+
+\bibitem{W} S. Wu, U. Manber, G. Myers, and W. Miller,
+\doi{10.1016/0020-0190(90)90035-V}{An $O(NP)$ sequence comparison algorithm},
+Inform. Process. Lett. \textbf{35} (1990), 317--323.
+\end{thebibliography}
+\end{document}
+

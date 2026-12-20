@@ -1,0 +1,9 @@
+Finite lower bound 1046131110138717/598134325510144 1.7489902610863874
+3 24 word/deletion pairs verified
+4 96 word/deletion pairs verified
+5 320 word/deletion pairs verified
+6 960 word/deletion pairs verified
+7 2688 word/deletion pairs verified
+8 7168 word/deletion pairs verified
+9 18432 word/deletion pairs verified
+10 46080 word/deletion pairs verified

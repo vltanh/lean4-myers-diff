@@ -1,0 +1,4 @@
+Ordered binary pairs, lengths 0 through 10: 4190209
+Maximum excess, completed triangle: 23
+Embedded periodic examples: 2160
+All assertions passed.
