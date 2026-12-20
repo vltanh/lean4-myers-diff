@@ -1,0 +1,11 @@
+# LaTeX temporary files
+*.aux
+*.log
+*.out
+*.fls
+*.fdb_latexmk
+*.synctex.gz
+
+# Verification binaries and generated test results
+/paper/build/
+__pycache__/
