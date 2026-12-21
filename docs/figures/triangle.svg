@@ -1,0 +1,67 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 780 304" role="img" aria-labelledby="title desc">
+<title id="title">Successful comparisons by deletion and insertion count</title>
+<desc id="desc">The optimum contributes 9 successes. The other lists contribute 8.</desc>
+<rect width="780" height="304" rx="12" fill="#f7faf9"/>
+<g font-family="DejaVu Sans, sans-serif" font-size="16" fill="#163543">
+<text x="213" y="25" text-anchor="middle" fill="#163543" font-size="14" font-weight="600">Insertions</text>
+<g transform="translate(23,173) rotate(-90)">
+<text x="0" y="0" text-anchor="middle" fill="#163543" font-size="14" font-weight="600">Deletions</text>
+</g>
+<text x="84" y="49" text-anchor="middle" fill="#163543" font-size="14" font-weight="400">0</text>
+<text x="43" y="82" text-anchor="middle" fill="#163543" font-size="14" font-weight="400">0</text>
+<text x="136" y="49" text-anchor="middle" fill="#163543" font-size="14" font-weight="400">1</text>
+<text x="43" y="120" text-anchor="middle" fill="#163543" font-size="14" font-weight="400">1</text>
+<text x="188" y="49" text-anchor="middle" fill="#163543" font-size="14" font-weight="400">2</text>
+<text x="43" y="158" text-anchor="middle" fill="#163543" font-size="14" font-weight="400">2</text>
+<text x="240" y="49" text-anchor="middle" fill="#163543" font-size="14" font-weight="400">3</text>
+<text x="43" y="196" text-anchor="middle" fill="#163543" font-size="14" font-weight="400">3</text>
+<text x="292" y="49" text-anchor="middle" fill="#163543" font-size="14" font-weight="400">4</text>
+<text x="43" y="234" text-anchor="middle" fill="#163543" font-size="14" font-weight="400">4</text>
+<text x="344" y="49" text-anchor="middle" fill="#163543" font-size="14" font-weight="400">5</text>
+<text x="43" y="272" text-anchor="middle" fill="#163543" font-size="14" font-weight="400">5</text>
+<rect x="112" y="61" width="256" height="32" rx="6" fill="#ddf1ef" stroke="#71b6b0"/>
+<rect x="60" y="137" width="48" height="146" rx="6" fill="#ddf1ef" stroke="#71b6b0"/>
+<rect x="112" y="137" width="48" height="108" rx="6" fill="#ddf1ef" stroke="#71b6b0"/>
+<rect x="216" y="99" width="100" height="32" rx="6" fill="#ddf1ef" stroke="#71b6b0"/>
+<rect x="216" y="137" width="48" height="32" rx="6" fill="#ddf1ef" stroke="#71b6b0"/>
+<rect x="60" y="61" width="48" height="32" rx="6" fill="#00666a" stroke="none"/>
+<text x="84" y="83" text-anchor="middle" fill="white" font-size="17" font-weight="600">2</text>
+<text x="136" y="83" text-anchor="middle" fill="#163543" font-size="17" font-weight="600">1</text>
+<text x="188" y="83" text-anchor="middle" fill="#163543" font-size="17" font-weight="600">0</text>
+<text x="240" y="83" text-anchor="middle" fill="#163543" font-size="17" font-weight="600">1</text>
+<text x="292" y="83" text-anchor="middle" fill="#163543" font-size="17" font-weight="600">1</text>
+<text x="344" y="83" text-anchor="middle" fill="#163543" font-size="17" font-weight="600">1</text>
+<rect x="60" y="99" width="48" height="32" rx="6" fill="#00666a" stroke="none"/>
+<text x="84" y="121" text-anchor="middle" fill="white" font-size="17" font-weight="600">3</text>
+<rect x="112" y="99" width="48" height="32" rx="6" fill="#00666a" stroke="none"/>
+<text x="136" y="121" text-anchor="middle" fill="white" font-size="17" font-weight="600">1</text>
+<rect x="164" y="99" width="48" height="32" rx="6" fill="#00666a" stroke="none"/>
+<text x="188" y="121" text-anchor="middle" fill="white" font-size="17" font-weight="600">1</text>
+<text x="240" y="121" text-anchor="middle" fill="#163543" font-size="17" font-weight="600">1</text>
+<text x="292" y="121" text-anchor="middle" fill="#163543" font-size="17" font-weight="600">0</text>
+<text x="84" y="159" text-anchor="middle" fill="#163543" font-size="17" font-weight="600">1</text>
+<text x="136" y="159" text-anchor="middle" fill="#163543" font-size="17" font-weight="600">0</text>
+<rect x="164" y="137" width="48" height="32" rx="6" fill="#00666a" stroke="none"/>
+<text x="188" y="159" text-anchor="middle" fill="white" font-size="17" font-weight="600">2</text>
+<text x="240" y="159" text-anchor="middle" fill="#163543" font-size="17" font-weight="600">0</text>
+<text x="84" y="197" text-anchor="middle" fill="#163543" font-size="17" font-weight="600">1</text>
+<text x="136" y="197" text-anchor="middle" fill="#163543" font-size="17" font-weight="600">1</text>
+<rect x="164" y="175" width="48" height="32" rx="6" fill="#00666a" stroke="none"/>
+<text x="188" y="197" text-anchor="middle" fill="white" font-size="17" font-weight="600">0</text>
+<text x="84" y="235" text-anchor="middle" fill="#163543" font-size="17" font-weight="600">0</text>
+<text x="136" y="235" text-anchor="middle" fill="#163543" font-size="17" font-weight="600">0</text>
+<text x="84" y="273" text-anchor="middle" fill="#163543" font-size="17" font-weight="600">0</text>
+<path d="M400 34V270" stroke="#c6d9da"/>
+<text x="440" y="57" text-anchor="start" fill="#163543" font-size="21" font-weight="600">Successful comparisons</text>
+<rect x="441" y="89" width="20" height="20" rx="6" fill="#00666a" stroke="none"/>
+<text x="474" y="105" text-anchor="start" fill="#163543" font-size="16" font-weight="400">Optimal path</text>
+<text x="725" y="105" text-anchor="end" fill="#00666a" font-size="20" font-weight="600">9</text>
+<rect x="441" y="134" width="20" height="20" rx="6" fill="#ddf1ef" stroke="#71b6b0"/>
+<text x="474" y="150" text-anchor="start" fill="#163543" font-size="16" font-weight="400">Other lists</text>
+<text x="725" y="150" text-anchor="end" fill="#00666a" font-size="20" font-weight="600">8</text>
+<text x="474" y="176" text-anchor="start" fill="#48626d" font-size="15" font-weight="400">4 + 2 + 1 + 1 + 0</text>
+<path d="M440 202H728" stroke="#c6d9da"/>
+<text x="440" y="244" text-anchor="start" fill="#163543" font-size="18" font-weight="600">Entire search</text>
+<text x="725" y="244" text-anchor="end" fill="#00666a" font-size="26" font-weight="700">17</text>
+</g>
+</svg>

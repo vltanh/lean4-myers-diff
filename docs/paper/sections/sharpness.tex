@@ -1,0 +1,52 @@
+\section{Sharpness for a second word chosen after the first}\label{sec:sharp}
+For small distances, the $D\log N$ term in \eqref{eq:uniform} is necessary when
+the second string can depend on the first. The same examples give the rate at
+which the probability of a large excess decays.
+\begin{lemma}\label{lem:period}
+Let $1\le d<h$, $A=0^d(01)^h$ and $B=(01)^h$. Then $D=d$, $L=2h$ and
+$S=(d+1)(2h-d)$. Adding any common prefix and suffix preserves $D=d$ and gives
+$S-L\ge d(2h-d-1)$.
+\end{lemma}
+\begin{proof}
+The length difference is attained by deleting the $d$ zeros. We show by induction that $F_{ij}=j+1$ for $i+j<d$.
+The initial run has length one. If $i=0$ and $0<j<d$, the scan
+starts at $(j,2j)$ and adds one zero. For $i>0$ the predecessor
+$(i-1,j)$ already supplies $j+1$ matches, and the scan starts at
+$(i+j+1,2j+1)$. The next zero of $A$ is opposite a one of $B$.
+Thus only the first state of each of the first $d$ layers adds a
+match, giving $d$ successes in all.
+
+At layer $d$, the state $i=0$ starts at $(d,2d)$ and adds $2h-2d$ matches. Each
+state with $i>0$ starts at $(d+1,2j+1)$ and adds $2h-2j-1$ matches. All are
+visited because the terminating state is $(d,0)$ in edit counts. In particular,
+\[
+            S=d+2h-2d+\sum_{j=0}^{d-1}(2h-2j-1)
+                       =(d+1)(2h-d).
+\] A common prefix is consumed initially, shifting all coordinates. A common
+suffix cannot affect any earlier layer and can only extend the runs on the last
+layer. The terminating state consumes the full suffix, accounting for its
+contribution to $L$.
+\end{proof}
+
+\begin{corollary}\label{cor:sharp}
+For $A$ consisting of $N$ independent fair bits and $h=\lfloor(\log_2
+N)/6\rfloor$, with probability at least $1-\exp(-\Omega(\sqrt N/\log N))$ the
+following holds for every $1\le d<h$. Some $B$ obtained by deleting $d$ letters
+from $A$ satisfies $S-L\ge dh$. Moreover, for each sufficiently large fixed $C$,
+\[
+ \Pr_A\{\exists B:\ S>C(1+N+M+D^2)\}=\exp(-\Theta_C(\sqrt N)).
+\]
+\end{corollary}
+\begin{proof}
+Test disjoint blocks of length $3h-1$ for $0^{h-1}(01)^h$. Each trial succeeds
+with probability $2^{-(3h-1)}\ge N^{-1/2}$. A success supplies the example of
+Lemma~\ref{lem:period} for every $d<h$, by including the unused zeros in the
+common prefix.
+
+For the upper tail, on $Z\le\sqrt N$ apply \eqref{eq:master} and $2D\sqrt N\le
+D^2+N$. The exceptional probability is at most $N^2e^{-c\sqrt N}$. For the
+reverse bound take $d=\lfloor\sqrt N\rfloor$ and $h=\lceil(4C+4)\sqrt N\rceil$.
+Prescribing just the first $d+2h$ letters as in the lemma costs probability
+$2^{-(d+2h)}$. For large $N$, deleting those $d$ zeros gives the required strict
+inequality, since $M=N-d$.
+\end{proof}

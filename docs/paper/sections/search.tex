@@ -1,0 +1,66 @@
+\section{What the basic search counts}\label{sec:table}
+Coordinates $(x,y)$ record how many letters of $A$ and $B$ have been
+consumed. A deletion increases $x$, an insertion increases $y$, and
+a match increases both by one when $A_{x+1}=B_{y+1}$. Positions in
+words are numbered from one. Following \cite[Fig.~2]{M}, we permit
+further edits past the boundary for bookkeeping and forbid matches
+there. The search examines layers $d=0,1,\ldots$ and within layer $d$
+visits diagonals $-d,-d+2,\ldots,d$.
+
+\subsection{Match counts as coordinates}
+A state with $i$ deletions and $j$ insertions belongs to layer $i+j$
+and diagonal $i-j$. A path with $f$ matches ends at $(i+f,j+f)$.
+Hence maximizing its first coordinate is equivalent to maximizing $f$.
+Write $F_{ij}$ for the match count at the end of the greedy extension,
+$U_{ij}$ for the count at its start, and $s_{ij}$ for its length.
+The loop of \cite{M} becomes
+\begin{align}
+ U_{00}&=0,\qquad
+ U_{ij}=\max\{F_{i-1,j},F_{i,j-1}\}\quad (i+j>0),\label{eq:rec}\\
+ F_{ij}&=U_{ij}+s_{ij}.\notag
+\end{align}
+Missing predecessors are omitted. Starting at $(i+U_{ij},j+U_{ij})$,
+the search follows the maximal run of available matches. It stops
+at the first state with $i+F_{ij}\ge N$ and $j+F_{ij}\ge M$. We use
+the natural empty-input convention, with one spare entry for the
+initialization of the diagonal array.
+
+\begin{lemma}\label{lem:time}
+$F_{ij}$ is the maximum number of matches of any path with edit counts
+$(i,j)$. The search stops at $(i,j)=(N-L,M-L)$ in edit counts.
+The number of visited states is exactly
+\begin{equation}\label{eq:states}
+                     \frac{D(D+1)}2+N-L+1.
+\end{equation}
+Consequently $S\ge L$ and \eqref{eq:cost} holds.
+\end{lemma}
+\begin{proof}
+For the first assertion induct on $i+j$. At the origin the initial
+run is maximal. Split any other path immediately after its last edit.
+By induction it has at most $U_{ij}$ matches there. If the final run
+takes the count beyond $U_{ij}$, it passes through the very point
+from which the greedy scan starts. That scan can follow the rest of
+the run. Conversely \eqref{eq:rec} realizes its count by a path.
+In particular $F$ is nondecreasing in each coordinate and $F_{ij}\le L$,
+since even the extended paths match letters only inside the grid.
+
+At a stop, $i+j\ge N+M-2F_{ij}\ge D$. An optimal path shows that
+$F_{N-L,M-L}=L$. Equality in the two preceding inequalities at
+layer $D$ forces both coordinates to end exactly at their boundaries.
+The first $D$ layers contain $D(D+1)/2$ states. In the last layer
+$i$ increases from zero to $N-L$, proving \eqref{eq:states}.
+
+Following the chosen predecessors back from the stopping state gives
+$L$ successful comparisons among those counted by $S$. Each state
+has constant overhead and at most one unsuccessful comparison.
+An optional linear initialization is absorbed since $N+M=2L+D$.
+\end{proof}
+
+\begin{remark}[A one-letter exception]\label{rem:unary}
+The separate assertion of linear time for $p=1$ in \cite[p.~260]{M}
+fails for the printed loop. On $A=x^n$, $B=x^{2n}$, the initial run
+uses $n$ matches and all subsequent runs are empty. Yet $D=n$, and
+\eqref{eq:states} gives $n(n+1)/2+1$ states. More generally, for
+one-letter inputs the time is
+$\Theta(1+N+M+(N-M)^2)$. Boundary pruning changes this cost \cite{J}.
+\end{remark}

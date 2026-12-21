@@ -1,0 +1,32 @@
+\appendix
+\section{Finite checks}\label{sec:checks}
+The proofs above do not use exhaustive search. The supplementary
+programs test the recurrences and the exact finite formulas.
+
+The C++17 program \texttt{check.cpp} runs the diagonal loop and a
+separate LCS dynamic program on every ordered pair of binary words of
+lengths zero through ten. For each interval it computes the maximum size of a self-matching
+by forbidding matches to the identical position in a second dynamic
+program. It checks \eqref{eq:states}, \eqref{eq:det}, and the list
+bounds for an optimal script selected independently of the greedy
+search. The largest observed $S^+-L$ was $23$. The program also
+checks instances of Lemma~\ref{lem:period} with common
+prefixes and suffixes, and the one-letter count for $1\le n\le120$.
+
+The C++17 program \texttt{crosscheck.cpp} compares the successful
+cells at each state with an independent reconstruction from prefix
+LCS lengths. A prefix cell contributes if the rank there strictly
+exceeds both adjacent shorter prefix ranks and the corresponding
+state is visited. The strict inequalities force a match at the
+corner. If either shorter prefix has the same rank, a predecessor
+already supplies that rank.
+
+The Python program \texttt{verify\_myers.py} verifies
+Example~\ref{ex:biased} by rational arithmetic and checks its run
+description on short binary inputs. The companion
+\texttt{check\_local.py} checks Figure~\ref{fig:triangle} and
+\eqref{eq:exact}. For $\sigma=2,3,4,5$ it enumerates all independent
+input pairs of lengths $n+3,n$ from $n=0$ through $8,5,3,3$,
+respectively. The frequencies under complete enumeration agree
+exactly with every finite tail
+in \eqref{eq:exact}.

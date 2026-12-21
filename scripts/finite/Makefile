@@ -1,12 +1,5 @@
 CXX ?= c++
-LATEX = pdflatex -interaction=nonstopmode -halt-on-error
-.PHONY: all verify
-all: myers_ams.pdf
-
-myers_ams.pdf: myers_ams.tex
-	$(LATEX) $<
-	$(LATEX) $<
-	$(LATEX) $<
+.PHONY: verify
 
 verify:
 	mkdir -p build

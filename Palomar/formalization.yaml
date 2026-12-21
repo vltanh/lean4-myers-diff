@@ -1,0 +1,205 @@
+version: "v0.4"
+
+project:
+  name: On the expected running time of Myers's difference algorithm
+  description: >-
+    Consider the unpruned greedy search for a shortest sequence of insertions
+    and deletions. If every conditional letter probability in the first
+    word is at most α < 1, a single high-probability event bounds the work
+    for every finite second word. For fixed lengths N and M, expected work
+    is of order 1 + N + M + E[D²], where D is the actual edit distance.
+    The proof bounds successful comparisons by ordered self-matchings.
+    Explicit binary experiments give means above and below the geometric
+    prediction for a single extension. A separate example at distance one
+    rules out a uniform coefficient after conditioning on exact LCS length.
+  authors: [The-Anh Vu-Le]
+  responsible_maintainers:
+    - name: The-Anh Vu-Le
+      github: vltanh
+  license: Apache-2.0
+
+classification:
+  arxiv: [cs.DS, math.PR]
+  msc2020: ["68W40", "68W32", "68R15", "60C05"]
+
+sources:
+  - title: On the expected running time of Myers's difference algorithm
+    type: manuscript
+    location: docs/paper/main.pdf
+    relationship: formalizes
+    note: >-
+      The anonymous manuscript supplies the numbering. The comparison covers
+      its one-random-input estimates, search accounting, deterministic bound,
+      moment example, finite discrepancies and conditioned coefficient.
+  - title: An O(ND) difference algorithm and its variations
+    type: article
+    authors: [Eugene W. Myers]
+    location: https://doi.org/10.1007/BF01840446
+    relationship: background
+    note: >-
+      Figure 2 specifies the traversal. Section 4.1 gives the probability
+      models and the geometric prediction tested by the finite examples.
+  - title: A file comparison program
+    type: article
+    authors: [Webb Miller, Eugene W. Myers]
+    location: https://doi.org/10.1002/spe.4380151102
+    relationship: background
+    note: Early statement of the aggregate expected estimate.
+  - title: Incremental string comparison
+    type: article
+    authors: [Gad M. Landau, Eugene W. Myers, Jeanette P. Schmidt]
+    location: https://doi.org/10.1137/S0097539794264810
+    relationship: background
+    note: >-
+      Page 563 states an expected estimate for direct extensions with
+      one random word and an adversarial second word, citing Myers.
+      Its recurrence in Section 2 permits substitutions.
+  - title: "Synchronization strings: codes for insertions and deletions approaching the Singleton bound"
+    type: article
+    authors: [Bernhard Haeupler, Amirbehshad Shahrasbi]
+    location: https://arxiv.org/abs/1704.00807
+    relationship: background
+    note: >-
+      Section 6 motivates counting increasing index sets. The formal proof
+      derives its probability inequality directly from the prefix hypothesis.
+
+related_formalizations:
+  - id: https://github.com/cslib-community/cslib-frontier
+    relationship: independent
+    note: The LCS module proves the insertion-deletion distance identity for lists.
+  - id: https://isa-afp.org/entries/Monad_Memo_DP.html
+    relationship: independent
+    note: Isabelle/HOL developments of memoized LCS and edit-distance algorithms.
+  - id: https://github.com/google-deepmind/formal-papers
+    relationship: independent
+    note: PaperLib covers LCS witnesses and Levenshtein distance with substitutions.
+  - id: https://github.com/TheFangLab/masek-paterson-edit-distance
+    relationship: independent
+    note: Deterministic bounds for the Masek–Paterson algorithm.
+  - id: https://github.com/mustafa-sec/chvatal-sankoff-c31a
+    relationship: independent
+    note: A lower bound on the expected normalized binary LCS length.
+
+status:
+  scope: >-
+    Work counts visited states and successful comparisons in a mathematical
+    specification of Figure 2. The two-sided expectation is over a discrete
+    joint law at fixed lengths. The exceptional event permits an opponent
+    of any finite length. The unary calculation, finite binary inequalities,
+    separation of distance moments at square lengths, and the conditioned
+    ratio at distance one have explicit proofs. The manuscript's exact
+    limits, sparse planting, planted moment comparison, general conditional
+    runtime theorem, exact-LCS volume estimate and sharpness results remain
+    outside Lean. The finite programs are independent checks.
+  sorry_count: 0
+  sorry_in_definitions: 0
+  axioms: []
+
+automation:
+  methods:
+    - method: agent
+      models: ["GPT-6"]
+      framework: Codex CLI 0.178.0
+      tool_setup: >-
+        Lean and Mathlib 4.37.1, formalize-math-paper 4.8.1,
+        automated statement and literature review, Lean axiom audit,
+        Comparator, NanoDa, con-ron, C++ and Python enumeration.
+      cost:
+        wall_time: not tracked across the original development
+        spend_usd: not tracked
+        hardware: local machine
+      prompting_notes: Compare statements with the manuscript and distinguish proof scope by result.
+  spend_usd: not tracked
+  notes: The maintainer set the scope. The workflow and review record are in docs/CREDITS.md.
+
+fidelity:
+  divergences: >-
+    Path budgets use zero-based ranks. Lean derives greedy behavior from
+    a maximum over feasible paths and removes a row or column recursively.
+    The manuscript partitions the triangle along a fixed optimal script.
+    A weighted subset sum and a fixed exceptional threshold replace the
+    entropy estimate and integration. The binary examples prove finite
+    inequalities using selected tails or an immediate tie. They do not
+    assert the exact laws or limits. The mixture uses N = m². The conditioned
+    example counts one orientation, yielding a ratio of at least (k+2)/324
+    for k ≥ 2 and n ≥ 3. Background algorithms and production code are outside scope.
+
+review:
+  status: agent-reviewed
+  reviewers:
+    - Automated review of the manuscript, theorem statements, proof dependencies and literature
+  notes: The comparison covers the listed declarations. No human peer review is claimed.
+
+alignment:
+  namespace: MyersChallenge
+  statements:
+    - source: "lem:time"
+      lean: MyersChallenge.greedy
+      module: Palomar.Solution
+      status: proved
+      note: The maximum feasible rank extends its predecessor exactly to failure or exhaustion.
+    - source: "lem:time"
+      lean: MyersChallenge.stopping
+      module: Palomar.Solution
+      status: proved
+      note: Stopping budgets, distance identity and state count by layers.
+    - source: "prop:conditional"
+      lean: MyersChallenge.uniqueComparison
+      module: Palomar.Solution
+      status: proved
+      note: A matched grid cell occurs at a unique state and rank.
+    - source: "rem:unary"
+      lean: MyersChallenge.unaryWork
+      module: Palomar.Solution
+      status: proved
+      note: Exact work for constant false words of arbitrary lengths.
+    - source: "thm:det"
+      lean: MyersChallenge.triangle
+      module: Palomar.Solution
+      status: proved
+      note: The completed triangle admits the minimum of the two interval bounds.
+    - source: "thm:main"
+      lean: MyersChallenge.simultaneous
+      module: Palomar.Solution
+      status: proved
+      note: Exponential tail for a common nonnegative threshold.
+    - source: "eq:uniform"
+      lean: MyersChallenge.highProbability
+      module: Palomar.Solution
+      status: proved
+      note: Polynomial confidence for the upper bound in (1.4). The triangle theorem supplies the lower bound.
+    - source: "eq:main"
+      lean: MyersChallenge.expectedWork
+      module: Palomar.Solution
+      status: proved
+      note: Explicit constants for (1.5) on a discrete joint law.
+    - source: "eq:main"
+      lean: MyersChallenge.productWork
+      module: Palomar.Solution
+      status: proved
+      note: Product distribution with a fixed-length function of the first word as opponent.
+    - source: "sec:moments"
+      lean: MyersChallenge.moments
+      module: Palomar.Solution
+      status: proved
+      note: Existence at square lengths, witnessed by a mixture of a copy and a disjoint word.
+    - source: "sec:local"
+      lean: MyersChallenge.visited
+      module: Palomar.Solution
+      status: proved
+      note: The counterexample states strictly precede the stopping layer.
+    - source: "ex:biased"
+      lean: MyersChallenge.biasedExcess
+      module: Palomar.Solution
+      status: proved
+      note: For n ≥ 256 the mean exceeds 17489/10000, while the prediction is 5/3.
+    - source: "thm:uniformlaw"
+      lean: MyersChallenge.fairDeficit
+      module: Palomar.Solution
+      status: proved
+      note: The binary finite inequality for n ≥ 2 gives at most 7/8 against 1. The exact distribution is outside scope.
+    - source: "prop:conditional"
+      lean: MyersChallenge.conditionedRatio
+      module: Palomar.Solution
+      status: proved
+      note: Positive conditioning mass and a diverging lower bound relative to 3p/(1-p).

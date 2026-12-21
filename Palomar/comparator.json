@@ -1,0 +1,27 @@
+{
+  "challenge_module": "Palomar.Challenge",
+  "solution_module": "Palomar.Solution",
+  "definition_names": [],
+  "enable_nanoda": true,
+  "theorem_names": [
+    "MyersChallenge.greedy",
+    "MyersChallenge.stopping",
+    "MyersChallenge.uniqueComparison",
+    "MyersChallenge.unaryWork",
+    "MyersChallenge.triangle",
+    "MyersChallenge.simultaneous",
+    "MyersChallenge.highProbability",
+    "MyersChallenge.expectedWork",
+    "MyersChallenge.productWork",
+    "MyersChallenge.moments",
+    "MyersChallenge.visited",
+    "MyersChallenge.biasedExcess",
+    "MyersChallenge.fairDeficit",
+    "MyersChallenge.conditionedRatio"
+  ],
+  "permitted_axioms": [
+    "propext",
+    "Quot.sound",
+    "Classical.choice"
+  ]
+}

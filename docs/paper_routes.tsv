@@ -1,0 +1,19 @@
+# Manuscript label, environment, proof flag, dependencies.
+# Theorem 1.1 covers (1.4) and (1.5). Proposition 6.2 supplies its planted specialization.
+thm:main	theorem	1	lem:tail,thm:det
+thm:conditional	theorem	1	lem:time,lem:volume,thm:det
+lem:time	lemma	1
+rem:unary	remark	1	lem:time
+thm:biased	theorem	1
+ex:biased	example	1
+thm:uniformlaw	theorem	1
+cor:sparse	corollary	1	thm:uniformlaw
+thm:det	theorem	1	lem:time
+ex:triangle	example	1
+lem:tail	lemma	1
+sec:moments	example	1
+prop:variance	proposition	1
+lem:volume	lemma	1	lem:tail
+prop:conditional	proposition	1
+lem:period	lemma	1
+cor:sharp	corollary	1	lem:period,lem:tail,thm:det

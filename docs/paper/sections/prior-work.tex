@@ -1,0 +1,144 @@
+\section{Prior work}\label{sec:prior}
+
+\subsection{Which parameter measures similarity?}
+The classical dynamic program of Wagner and Fischer \cite{WF}
+evaluates the costs of transforming pairs of prefixes. Restricting the
+operations to insertion and deletion gives the identity $D=N+M-2L$.
+Hirschberg \cite{H} showed how to recover a longest common subsequence
+in linear space by combining forward and backward computations.
+These results separate the cost of determining a distance from the
+space needed to recover a witness.
+
+Hunt and Szymanski \cite{HSz} measured the running time in terms of the
+number $R$ of equal-letter position pairs. For two words of length $n$,
+their bound is $O((R+n)\log n)$. The parameters $R$ and $D$ describe
+different features. A constant word compared with itself has $D=0$
+and $R=n^2$. Nakatsu, Kambayashi and Yajima \cite{NKY} used the
+deficit of the LCS from the shorter length. For lengths $m_0\le n_0$,
+write $P=m_0-L$. Their bound for positive $P$ is $O(n_0P)$.
+The identity
+\[
+                   D=2P+(n_0-m_0)
+\]
+explains why a guarantee in terms of $P$ can be appreciably stronger
+when the lengths differ.
+
+\subsection{Diagonal searches and the origin of the claim}
+Ukkonen \cite[Theorem~3 and pp.~112--113]{U} gave a diagonal
+recurrence for unit-cost edits and described its restriction to
+insertions and deletions. He exhibited inputs for which extension by
+direct comparison costs only $O(s^2+\min(N,M))$ in total, where $s$
+is his distance parameter. This is a best-case observation. It raises
+a distinct question about the frequency of such behavior.
+
+Miller and Myers \cite{MM} described a file comparison program in
+1985. Their time analysis already states the expected estimate under
+distributional assumptions and cites Myers's University of Arizona
+technical report 85-6. The journal article \cite{M} gives the
+probabilistic calculation examined here. Its basic search may extend
+past an input boundary and assigns no matches there. Its linear-space
+refinement recovers scripts recursively. A further variant uses a
+suffix tree and nearest common ancestors to answer extension queries,
+giving the worst-case bound
+$O((N+M)\log(N+M)+D^2)$ in the comparison model of that paper.
+An indexed extension can skip an entire snake in one query. Our
+variable $S$ counts the individual letter comparisons that this
+optimization avoids.
+
+Wu, Manber, Myers and Miller \cite[Section~3]{W} reorganized the search
+around $P$. They state an expected time $O(n_0+PD)$ and refer to the
+analysis in \cite{M} for the expected number of matched edges.
+The distinction matters when $P$ is small compared with $n_0-m_0$.
+Our proof accounts for the triangular set of states in Myers's
+Figure~2. A proof of the sharper $PD$ term for the traversal of
+\cite{W} would require an additional argument.
+
+\subsection{Later formulations and implementations}
+Landau, Myers and Schmidt \cite[Section~2.2, p.~563]{LMS} explicitly
+allow an adversarial second word. Take a first word of length $m$
+with independent letters drawn from a finite law, and an edit
+threshold $k$. They state that their greedy search with direct
+comparisons takes expected time $O(m+k^2)$ even if the second word
+maximizes the work of their \emph{Slide} operation. They refer to
+\cite{M} for this estimate. Their recurrence in Section~2 allows
+substitutions. Section~3.2
+of \cite{LMS} discusses the insertion-deletion restriction.
+Theorem~\ref{thm:main} gives a simultaneous probability estimate
+for the latter edit costs under a bound on conditional probabilities.
+It accounts for the actual distance when the second word depends on
+the first.
+
+Powell, Allison and Dix \cite[Section~4.2]{PAD} analyze checkpointing
+for Ukkonen's algorithm. Their estimate assigns mean
+$1/(\sigma-1)$ to a chance run off an optimal alignment on an
+alphabet of size $\sigma$. Whether a run lies outside an optimum
+and whether it lies outside a planted alignment are distinct questions.
+The examples in Section~\ref{sec:local} test the latter convention.
+
+The expected quadratic dependence on distance remains in use.
+Myers, Durbin and Zhou \cite[Section~3.2]{FastGA} use it to estimate
+the cost of recovering an alignment from its endpoints.
+Groot Koerkamp and Ivanov \cite[Section~1.1.6]{GK} summarize it in
+their discussion of diagonal transitions. Groot Koerkamp \cite{G}
+describes the case of a random pair at a given distance. Gibson and
+Yu \cite{Y} cite the average bound with the length of a minimum edit
+script as parameter. Theorems~\ref{thm:main} and~\ref{thm:conditional}
+give separate meanings to the random and prescribed distances
+that occur in such formulations.
+
+The wavefront alignment algorithm of Marco-Sola et al.\ \cite{WFA}
+uses related furthest-reaching states with affine gap costs. Its
+recurrences keep extra information about open gaps. Our partition
+uses unit insertion and deletion counts and makes no assertion about
+the running time of the affine-gap search. Even in the unit-cost
+case, which states get visited depends on implementation details.
+Elder \cite{Elder} discusses trimming the diagonal range at the grid
+boundary. The jsdiff documentation \cite{J} records the resulting
+improvement for pure appends and truncations. This distinction
+explains the one-letter example in Section~\ref{sec:table}.
+
+\subsection{Random words, adversarial inputs, and self-matching}
+Chv\'atal and Sankoff \cite{CS} studied the expected LCS length of
+independent uniform random words. The small-distance regime of
+Theorem~\ref{thm:conditional} may be very rare under that law.
+An unconditional estimate for the typical LCS length gives little
+control over work conditional on a rare length. In the equal-length
+uniform setting the probability of an LCS threshold can also be
+expressed as an average ball volume in the fixed-length Levenshtein
+metric. Bar-Lev, Etzion and Yaakobi \cite{BEY} obtained exact results
+for radius one. Section~\ref{sec:cond} needs a lower bound
+for an exact distance, allowing unequal lengths, biased letters and
+growing distance. We count pairs with a unique optimal alignment.
+
+A related question concerns approximation when only one input
+is restricted. Kuszmaul \cite{K} gives an approximation algorithm when one
+string satisfies a separation condition on disjoint blocks and an
+adversary may choose the other string. Our analysis of an exact search
+uses a different property, allowing the two lists of matched positions
+to overlap. Ganesh and Sy \cite{GS} give a high-probability $O(n\log n)$
+algorithm for Levenshtein distance when a uniform binary word passes
+through a channel with sufficiently low insertion, deletion and
+substitution probabilities. They first estimate an
+alignment and then restrict a dynamic program. Here the second word
+in Theorem~\ref{thm:main} need not follow a channel, and the cost
+depends on the realized distance.
+
+Haeupler and Shahrasbi \cite[Section~6]{HS} study monotone self-matchings and
+bound their probability on a random string by counting pairs of
+increasing index sets. We need to rule out almost complete
+self-matchings of long intervals even on small alphabets.
+Bhattacharya et al.\ \cite[Section~5 of the full version]{BDG}
+bound the proportion of positions in a fixed-point-free
+self-matching on every substring. They construct words with this property for isometric
+embeddings. Our random words may have short intervals with an
+almost complete matching. The proof controls the largest width of
+such an interval.
+
+Kociumaka, Porat and Starikovskaya \cite{KPS} connect low-cost
+disjoint alignments with compressibility. Cassis, Kociumaka and
+Wellnitz \cite[Lemmas~4.3--4.4 of the full version]{CKW} make the
+link to self-edit distance explicit by composing alignments that
+share no diagonal edge. We use this composition on two ranges of
+match ranks. The algorithm-specific step is to show that the sums
+of \emph{all} greedy increments can be bounded using only $D$ such
+comparisons with an optimal path.

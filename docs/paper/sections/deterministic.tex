@@ -1,0 +1,135 @@
+\section{A deterministic bound for the whole search}\label{sec:det}
+For a word $W$, an \emph{ordered self-matching} in an interval is a
+list of pairs $(u_s,v_s)$ in that interval with both index lists
+strictly increasing, $u_s\ne v_s$, and $W_{u_s}=W_{v_s}$. A position
+may occur in both lists. For an integer $h\ge0$ define
+\[
+ H_W(h)=\max_I\bigl\{|I|:\ I\text{ admits such a matching of size }
+                                      \ge |I|-h\bigr\},
+\]
+where $I$ ranges over contiguous intervals, including the empty one.
+Equivalently, one can omit at most $h$ positions from each of two
+copies of $I$ and match the remaining letters in order, without any
+letter matched to its own position.
+
+\begin{theorem}\label{thm:det}
+Let $S^+=\sum_{i+j\le D}s_{ij}$ count the successful comparisons
+if the last layer is completed. For every pair of words,
+\begin{equation}\label{eq:det}
+          L\le S\le S^+\le L+D\min\{H_A(2D),H_B(2D)\}.
+\end{equation}
+\end{theorem}
+\begin{proof}
+\emph{The path.}
+Choose any optimal script $Q$. Let $v_t=(a_t,b_t)$ be its edit
+counts after $t$ edits. Let $\lambda_t$ be its cumulative match count
+through the following run, including the initial run for $t=0$.
+Write $F(v_t)=F_{a_t,b_t}$ and similarly for $U,s$.
+Lemma~\ref{lem:time} gives $F(v_t)\ge\lambda_t$ and
+$F(v_D)=\lambda_D=L$. Since $U(v_t)\ge F(v_{t-1})$ for $t>0$,
+\begin{equation}\label{eq:path}
+             \sum_{t=0}^{D}s(v_t)\le F(v_D)=L .
+\end{equation}
+
+\emph{The lists.}
+Assign each remaining state $(i,j)$ to the largest $t$ such that
+$a_t\le i$ and $b_t\le j$. Such a $t$ exists since $v_0=(0,0)$,
+and $t<D$ since $i+j\le D$. When the next edit of $Q$ is a deletion,
+maximality forces $i=a_t$. When it is an insertion, maximality
+forces $j=b_t$. Thus the list $\mathcal R_t$ assigned to $t$ is
+\[
+ \mathcal R_t=
+ \begin{cases}
+  \bigl((a_t,b_t+k)\bigr)_{k=1}^{D-t}, &\text{next edit a deletion},\\
+  \bigl((a_t+k,b_t)\bigr)_{k=1}^{D-t}, &\text{next edit an insertion}.
+ \end{cases}
+\]
+Each list starts next to its path state. At every step $U$ is at
+least the preceding $F$ along this list, starting with $F(v_t)$.
+If $f$ is the last value of $F$, summing \eqref{eq:rec} along the list gives
+\begin{equation}\label{eq:list}
+        \sum_{z\in\mathcal R_t}s(z)
+                \le f-F(v_t)\le f-\lambda_t .
+\end{equation}
+It remains to bound this last difference independently of the list.
+
+\emph{Excluding shared matches.}
+Let $R$ be a path attaining $f$, and put $r=f-\lambda_t$. We can
+suppose $r>0$. No pair matched by $Q$ after rank $\lambda_t$ can
+occur in $R$. Indeed, suppose the next edit of $Q$ deletes from $A$.
+At such a shared pair $Q$ would have used at least $a_t+1$ deletions,
+whereas $R$ uses only $a_t$ in total. At a common point the difference
+between deletion and insertion counts is fixed by the coordinates.
+Thus $R$ would also have used fewer insertions there. Joining its
+prefix to the suffix of $Q$ would yield a shorter script. A prefix
+ending at a match is inside the grid, so the join is valid even
+when the end of $R$ is outside. The insertion case is symmetric.
+
+\emph{Producing a self-matching.}
+Consider the $r$ matches of ranks $\lambda_t+1,\ldots,f$ on each
+path. They exist on $Q$ because $f\le L$. The position of a rank-$s$
+match in either word lies between $s$ and $s+D$. The two sets of
+$B$ positions therefore have size $r$ in the interval
+\[
+                   [\lambda_t+1,\min(M,f+D)]
+\]
+of width at most $r+D$. They have at least $r-D$ common positions.
+For each such position, pair its two partners in $A$. They have
+equal letters and occur in increasing order. They are distinct by
+the preceding paragraph. All lie in
+$[\lambda_t+1,\min(N,f+D)]$, whose width $w$ satisfies
+$r\le w\le r+D$. We have at least $r-D\ge w-2D$ pairs. Hence
+$r\le H_A(2D)$. Exchanging the two words gives $r\le H_B(2D)$.
+Sum \eqref{eq:list} over $t$ and add \eqref{eq:path}. The two
+lower inequalities follow from Lemma~\ref{lem:time} and
+nonnegativity.
+\end{proof}
+
+\begin{figure}[tbp]
+\centering
+\begin{tikzpicture}[baseline=(current bounding box.center),x=0.84cm,y=-0.55cm,font=\small]
+ \foreach \k in {0,...,5}{
+    \node[font=\scriptsize] at (\k,-.86) {$\k$};
+    \node[font=\scriptsize] at (-.80,\k) {$\k$};
+ }
+ \node[font=\scriptsize] at (-.80,-.86) {$i\backslash j$};
+ \foreach \x/\y/\xx/\yy in {1/0/5/0,0/2/0/5,1/2/1/4,3/1/4/1,3/2/3/2}{
+   \draw[rounded corners=2pt,draw=ink!65,line width=.48pt,fill=tint]
+         (\x-.43,\y-.42) rectangle (\xx+.43,\yy+.42);
+ }
+ \foreach \x/\y/\v in {0/0/2,0/1/3,1/1/1,2/1/1,2/2/2,2/3/0}{
+   \fill[ink,rounded corners=1.5pt] (\x-.43,\y-.42) rectangle (\x+.43,\y+.42);
+   \node[white] at (\x,\y) {$\v$};
+ }
+ \foreach \x/\y/\v in {1/0/1,2/0/0,3/0/1,4/0/1,5/0/1,3/1/1,4/1/0,0/2/1,1/2/0,3/2/0,0/3/1,1/3/1,0/4/0,1/4/0,0/5/0}{
+  \node at (\x,\y) {$\v$};
+ }
+\end{tikzpicture}
+\hspace{1em}
+\begin{minipage}{.38\linewidth}
+\centering\small\renewcommand{\arraystretch}{1.17}
+$\begin{array}{c|cc}
+ t& \sum_{\mathcal R_t}s & f-F(v_t)\\ \hline
+ 0&4&4\\
+ 1&2&2\\
+ 2&1&2\\
+ 3&1&1\\
+ 4&0&0
+\end{array}$
+\end{minipage}
+\caption{The completed triangle of snake lengths $s_{ij}$ for
+$A=\mathtt{100100100100}$ and $B=\mathtt{10100011010}$.
+Dark cells follow an optimum with edits delete, insert, insert,
+delete, delete. Each outlined row or column is one list.
+The table gives the two sides of the first inequality
+in \eqref{eq:list}.}\label{fig:triangle}
+\end{figure}
+
+\begin{example}\label{ex:triangle}
+In Figure~\ref{fig:triangle} the path contributes
+$2+3+1+1+2+0=9=L$. The lists contribute $4+2+1+1+0=8$,
+and $S=S^+=17$. The list $\mathcal R_2$ starts just below $(1,1)$.
+Its runs have lengths $0,1,0$. The last value of $F$ is $8$,
+compared with $6$ at $(1,1)$. The inequality can be strict because
+a state may inherit more progress from its other predecessor.
+\end{example}

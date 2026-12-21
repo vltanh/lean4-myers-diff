@@ -1,1 +1,3 @@
-import Myers.Results
+module
+
+public import Myers.Results

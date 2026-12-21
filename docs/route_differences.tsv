@@ -1,0 +1,6 @@
+# Manuscript label, difference in the Lean proof, reason.
+rem:unary	-lem:time	The closed state formula is the definition of states. The proof evaluates it directly.
+ex:biased	+lem:time	The finite lower bound uses the greedy scan characterization to count the successes after the second deletion.
+thm:uniformlaw	+lem:time	The binary inequality uses the greedy scan characterization when the predecessor counts tie.
+sec:moments	+thm:main	The example computes the moments. The formal statement also bounds expected work using the lower half of (1.5).
+prop:conditional	+lem:time	The first mismatch and extra success use the greedy scan characterization.

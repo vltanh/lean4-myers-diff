@@ -1,0 +1,180 @@
+\section{Two failures of the geometric calculation}\label{sec:local}
+A match is \emph{off the planted alignment} when its ordered pair of
+positions is absent from that alignment. Let $X_{ij}$ count such
+matches in the snake of state $(i,j)$. Both states considered below
+are reached on every input in the indicated experiment. We can
+therefore test \eqref{eq:geometric} without conditioning on a random
+visit to the state.
+
+\subsection{Comparisons that share letters}
+\begin{theorem}\label{thm:biased}
+Take $A$ of length $n$ with i.i.d.\ letters of a fixed nondegenerate
+law $q$, and delete two uniformly chosen positions to obtain $B$.
+For every $t\ge1$,
+\begin{align}
+ \lim_{n\to\infty}\Pr(X_{10}\ge t)&=\sum_x q_x^{t+1},\label{eq:biaslaw}\\
+ \lim_{n\to\infty}\E X_{10}&=\sum_x\frac{q_x^2}{1-q_x}
+                   \ \ge\ \frac{p}{1-p}.\label{eq:biasmean}
+\end{align}
+Equality in \eqref{eq:biasmean} holds exactly for a uniform law on
+its support.
+\end{theorem}
+\begin{proof}
+Write $i<j$ for the deleted positions, $m_u=\sum_x q_x^u$ and
+$\alpha=\max_x q_x<1$. The initial scan stops at a mismatch before
+position $j-1$ precisely when $A_i,\ldots,A_{j-1}$ are not all equal.
+Call this event $G$. Given $i,j$, its probability is $1-m_{j-i}$.
+
+On $G$ the first deletion by the algorithm skips the mismatching
+letter of $A$. The scan then follows planted pairs until the second
+deletion. Its comparisons from that point are
+\[
+          A_j=A_{j+1},\quad A_{j+1}=A_{j+2},\quad
+          A_{j+2}=A_{j+3},\ \ldots .
+\]
+These letters are independent of $G$, but $t$ successes require the
+same letter in all $t+1$ positions. Thus
+\[
+ \Pr(X_{10}\ge t,G\mid i,j)
+   =(1-m_{j-i})\,\ind_{\{t\le n-j\}}\,m_{t+1}.
+\]
+Both $j-i$ and $n-j$ tend to infinity in probability. The contribution
+on $G$ to the mean converges to $\sum_{t\ge1}m_{t+1}$ by the summable
+bound $m_{t+1}\le\alpha^t$.
+
+On $G^c$, if the first mismatch is at $h\ge j-1$, the initial scan
+has exposed letters at most through $A_{h+2}$. After skipping $A_h$,
+the first comparison is between $A_{h+1}$ and $A_{h+2}$. Each
+further success requires a fresh independent letter to agree with the
+preceding one. Even conditional on this history the expected number
+of successes is at most $\sum_{u\ge0}\alpha^u$. Exhaustion gives zero.
+Since $\Pr(G^c)\to0$, this contribution vanishes.
+
+Summing the limiting tails gives \eqref{eq:biasmean}. For a letter
+$Y$ of law $q$, the last sum is $\E[q_Y/(1-q_Y)]$ and $\E q_Y=p$.
+Strict convexity of $z/(1-z)$ gives the inequality and its equality
+condition.
+\end{proof}
+
+\begin{example}\label{ex:biased}
+Take $q=(3/4,1/4)$. Formula \eqref{eq:biasmean} gives $7/3$ while
+$p/(1-p)=5/3$. A finite contradiction already occurs for $n=256$.
+Restrict to $j-i\ge12$ and $j\le248$. Replacing $j$ by $j-11$
+shows that there are $\binom{237}2$ choices. The first eight tails give
+\[
+ \E X_{10}\ge
+ \frac{\binom{237}2}{\binom{256}2}(1-m_{12})\sum_{t=1}^8 m_{t+1}
+             >1.7489>\frac53 .
+\]
+\end{example}
+
+\subsection{Choosing a starting point from previous scans}
+Uniform letters remove the discrepancy in Theorem~\ref{thm:biased}.
+They do not justify \eqref{eq:geometric} at a state with two
+predecessors.
+
+\begin{theorem}\label{thm:uniformlaw}
+Let $A,B$ be independent uniform words on $\sigma\ge2$ letters,
+of lengths $n+3,n$. View the planted alignment as empty.
+Put $p=1/\sigma$. For $t\ge1$,
+\begin{equation}\label{eq:exact}
+ \Pr(X_{11}\ge t)=p^t(1-p)
+   \sum_{h=0}^{n-t-1}p^h
+     \left[(1-z_h)^2-\frac{1-z_h^2}{\sigma^2-1}\right],
+ \qquad z_h=p^{n-h-t}.
+\end{equation}
+An empty sum is zero. In particular,
+\begin{equation}\label{eq:uniformmean}
+ \lim_{n\to\infty}\E X_{11}
+      =\frac{1}{\sigma-1}\left(1-\frac{1}{\sigma^2-1}\right)
+      <\frac{1}{\sigma-1}.
+\end{equation}
+\end{theorem}
+\begin{proof}
+The length difference ensures $D\ge3$. Extend both inputs to infinite
+independent streams. If the initial run has length $h<n$, relabel
+the first mismatching letters $U_0,V_0$ and their tails
+$U_1,U_2,\ldots$ and $V_1,V_2,\ldots$. Given this mismatch the two
+tails are independent and uniform. Let $R$ and $R'$ count consecutive
+successes from $i=0$ in
+\[
+                     U_{i+1}=V_i,\qquad V_{i+1}=U_i ,
+\]
+respectively. Put $K=\max(R,R')$. The next scan at state $(1,1)$
+starts at $U_{K+1},V_{K+1}$ by \eqref{eq:rec}.
+
+For $b\ge1$, each of $R,R'$ reaches $b$ with probability $p^b$,
+and both do so with probability $p^{2b}$, since each joint step
+uses two fresh letters. Consequently
+\[
+                       \Pr(K<b)=(1-p^b)^2.
+\]
+A tie $R=R'=j$ has probability $p^{2j}(1-p)^2$. On joint successes
+the two letters interchange, so they remain distinct. At the two
+failures each new letter excludes one of two different values.
+Thus on a tie the first comparison of the next scan succeeds with
+probability $(\sigma-2)/(\sigma-1)^2$. In a strict ordering, say
+$R>R'$, the letter $U_{R+1}$ has been examined, but $V_{R+1}$
+is still fresh. The first comparison then succeeds with probability
+$p$. In both cases later comparisons use fresh pairs.
+
+For $t$ successes to fit in the shorter word we must have
+$K<b=n-h-t$. On that event both shifted runs have ended in the
+finite words, so the stream calculation applies exactly. If a shifted
+run hits the boundary before failing, it leaves too little space
+for $t$ successes. The probability of a tie with $K<b$ is
+\[
+             \frac{\sigma-1}{\sigma+1}(1-p^{2b}).
+\]
+Relative to the ordinary first-step probability $p$, a tie reduces
+the chance of success by a fraction $1/(\sigma-1)^2$. Multiplication
+by $p^t$ and averaging over $h$ with weights $(1-p)p^h$ gives
+\eqref{eq:exact}.
+
+For each fixed $t$ the tail converges to
+$p^t(1-1/(\sigma^2-1))$. It is bounded by $p^t$ for every $n$.
+Summing proves \eqref{eq:uniformmean}.
+\end{proof}
+
+For fair bits the tie probability in the infinite experiment is $1/3$.
+Every tie forces an immediate mismatch. This accounts for the
+limiting mean $2/3$.
+
+\begin{corollary}\label{cor:sparse}
+The limit \eqref{eq:uniformmean} still holds in the primary model
+when the planted length $m=o(n)$ and the lengths are $n+3,n$.
+For each fixed $\sigma$ there is also a constant $\rho>0$ such that
+$\E X_{11}$ stays bounded strictly below $1/(\sigma-1)$ uniformly
+for $m\le\rho n$ and all sufficiently large $n$.
+\end{corollary}
+\begin{proof}
+Consider the four runs at states $(0,0),(0,1),(1,0),(1,1)$, and let
+$V$ be the largest of their lengths. For a prescribed block of $u$
+comparisons along a diagonal, condition on the planted positions and
+the whole word $B$. Each unplanted position of $A$ in the block
+requires a fresh uniform match. If $J_i$ indicates that the $i$th
+position of this block in $A$ is planted, the probability of all
+agreements is at most
+\[
+  \E\prod_{i=1}^u\bigl(p+(1-p)J_i\bigr)
+       \le \bigl(p+(1-p)m/(n+3)\bigr)^u .
+\]
+Expand the product and use the fact that any specified $v$ positions
+are all planted with probability at most $(m/(n+3))^v$.
+
+If a run reaches $u$, the first such run starts after consuming at
+most $2u+2$ letters of either word. For $m\le n/2$, a union bound gives
+\[
+       \Pr(V\ge u)\le(2u+3)^2\bigl((1+p)/2\bigr)^u .
+\]
+It follows that $\E[V\ind_{\{V\ge u\}}]\to0$ uniformly.
+Simulate only the four scans on which $X_{11}$ depends, returning zero if any reaches $u$.
+The resulting truncated count uses at most the first $3u+3$ letters
+of each word. If none of these positions of $A$ is planted, the
+prefixes have exactly the independent law and no visited pair is
+planted. The exceptional probability is at most $(3u+3)m/(n+3)$.
+Thus the truncated means differ by at most $u(3u+3)m/(n+3)$.
+First choose $u$ large, then $m/n$ small. This proves convergence
+when $m=o(n)$ and preserves a positive fraction of the strict gap
+in \eqref{eq:uniformmean} for small fixed $\rho$.
+\end{proof}

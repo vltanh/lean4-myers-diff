@@ -1,0 +1,110 @@
+\section{A single random input suffices}\label{sec:one}
+Fix $0<\alpha<1$ as in \eqref{eq:source}. Only $A$ will enter the
+probability estimate. We use a counting argument of the type
+appearing in \cite[Section~6]{HS}. Choose $\varepsilon\in(0,1/2)$ so small that
+\[
+ c=(1-\varepsilon)\log(1/\alpha)-2h(\varepsilon)>0,\qquad
+ h(x)=-x\log x-(1-x)\log(1-x).
+\]
+All logarithms are natural unless a base is shown.
+\begin{lemma}\label{lem:tail}
+Let $Z$ be the maximum width of any interval in $A$ with an ordered self-matching
+of size at least $(1-\varepsilon)$ times its width, or zero if none exists. For
+$z>0$,
+\[
+ \Pr(Z\ge z)\le N^2 e^{-cz},\qquad
+ H_A(h)\le\max\{Z,h/\varepsilon\}\quad(h\ge0).
+\]
+\end{lemma}
+\begin{proof}
+For fixed increasing index lists without identical pairs, the larger endpoints
+$\max(u_s,v_s)$ strictly increase. Reveal the string in order. Each larger
+endpoint must agree with an earlier letter, imposing a conditional probability at
+most $\alpha$ at a distinct time. The probability of all $r$ agreements is
+therefore at most $\alpha^r$. This argument permits a letter to appear in both
+lists.
+
+On a fixed interval of width $w$, it suffices to consider exactly
+$r=w-\lfloor\varepsilon w\rfloor$ pairs, by discarding extra pairs. A union bound
+gives
+$\binom wr^2\alpha^r\le e^{-cw}$ by the binary entropy bound. Sum over at most
+$N^2$ intervals. Finally, any interval witnessing $H_A(h)$ of width greater than
+$h/\varepsilon$ qualifies for $Z$.
+\end{proof}
+
+\begin{proof}[Proof of Theorem~\ref{thm:main}, \eqref{eq:uniform} and \eqref{eq:main}]
+By Theorem~\ref{thm:det} and Lemma~\ref{lem:tail}, simultaneously for every $B$,
+\begin{equation}\label{eq:master}
+             S-L\le 2D^2/\varepsilon+DZ .
+\end{equation}
+Taking $z=(k+2)\log(N+2)/c$ proves \eqref{eq:uniform}. Integration of the tail,
+split at $2\log(N+2)/c$, gives $\E Z^2=O_\alpha(\log^2(N+2))$. Apply $2DZ\le
+D^2+Z^2$ before taking expectations. Since $\log^2(N+2)=O(N+1)$ and $2L+D=N+M$,
+the upper bound in \eqref{eq:main} follows. The matching lower bound follows from
+$S\ge L$ and the state count. This proof never conditions the first string on the
+observed $D$.
+Moreover, \eqref{eq:uniform} and $2D\log(N+2)\le D^2+\log^2(N+2)$
+give a time bound of order $1+N+M+D^2$ on the same event, for all $B$.
+\end{proof}
+
+\subsection{The second moment in the random-edit model}\label{sec:moments}
+The planted model permits replacing $\E[D^2]$ by $(\E D)^2$ in the \emph{time estimate} for the original random-edit model.
+This replacement can fail for an arbitrary choice of $B$. For
+instance, let $A$ consist of $N$ fair
+bits, and use a new symbol $x$. With probability $N^{-1/2}$ set
+$B=x^N$, and otherwise set $B=A$. Then $\E[D^2]=4N^{3/2}$ and
+$(\E D)^2=4N$. The special structure of the planted model rules out
+this discrepancy at the scale of the time bound.
+\begin{proposition}\label{prop:variance}
+For the planted model of \cite{M}, with $p$ bounded away from one, put $n=N+M$. Then
+\[
+     1+n+\E[D^2]=\Theta(1+n+(\E D)^2).
+\]
+\end{proposition}
+\begin{proof}
+For $n=0$ the claim is immediate. Let $m=N-\delta=M-\iota$ be the planted length.
+Choose a small constant $\eta>0$ depending only on the upper bound for $p$.
+Suppose first that $m<\eta n$. Delete the planted letters from both words,
+leaving two independent words of total length $v=n-2m$. Their distance $D'$
+satisfies $D\ge D'-2m$. For small fixed $\gamma>0$,
+\[
+ \Pr(D'\le\gamma v)
+ \le \sum_{j\le\gamma v}\binom vj p^{(v-j)/2}
+ \le \exp\{v[h(\gamma)+(1-\gamma)\log(p)/2]\}.
+\]
+Indeed, choosing $j$ omitted positions specifies all remaining pairs if the
+retained lengths agree. The exponent is negative for sufficiently small $\gamma$.
+Choosing $\eta$ so that $\gamma(1-2\eta)>2\eta$ gives $\E D=\Omega(n)$ for large
+$n$, which suffices since $D\le n$.
+
+Suppose $m\ge\eta n$. In each word the numbers of extra letters in the $m+1$
+gaps around the planted letters form a uniform weak composition of the
+corresponding edit count. Generate each composition using a P\'olya urn. Start
+each gap with weight one. At each draw select a gap proportionally to its weight
+and increase that weight by one. For $s$ draws, each particular count vector
+$(c_i)$ has probability
+\[
+ \frac{s!}{\prod_i c_i!}\frac{\prod_i c_i!}{(m+1)\cdots(m+s)} ,
+\]
+which is constant. Use separate independent urns for the two words and independent extra letters within each gap.
+
+Expose the gap draws first. To compare two possible outcomes at draw $t$ of one
+word, couple all later draws by matching equal portions of the two weight
+vectors. With $\Delta$ half their $\ell_1$ difference and $W$ their common total,
+the next draws differ with probability $\Delta/W$. In that case the new
+difference is at most $\Delta+1$. Starting at one, its final expected value is at
+most
+\[
+          \prod_{u=t}^{s-1}(1+1/(m+1+u))
+               =\frac{m+1+s}{m+1+t}=O_\eta(1).
+\]
+Couple common letters and the first $\min(c_i,c'_i)$ extra letters within each
+gap identically. The two versions of the word differ by at most $2\Delta_{\rm
+final}$ edits. By the triangle inequality, conditional expectations of $D$ for
+the two outcomes differ by $O_\eta(1)$. After exposing both compositions, reveal
+the independent letters. Changing any one of them changes $D$ by at most four,
+including a letter shared by the two words. The successive conditional
+expectations of $D$ thus form a martingale with $O(n)$ bounded increments.
+Orthogonality gives $\Var D=O_\eta(n)$. This proves the proposition and the last
+assertion of Theorem~\ref{thm:main}.
+\end{proof}

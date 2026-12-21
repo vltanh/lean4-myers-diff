@@ -1,0 +1,60 @@
+\documentclass[11pt,reqno]{amsart}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern,amssymb}
+\usepackage{tikz}
+\usepackage{xcolor}
+\definecolor{ink}{RGB}{0,74,87}
+\definecolor{tint}{RGB}{218,238,239}
+\usepackage[colorlinks=true,linkcolor=ink,citecolor=ink,urlcolor=ink,
+ pdftitle={On the expected running time of Myers's difference algorithm}]{hyperref}
+\newtheorem{theorem}{Theorem}[section]
+\newtheorem{lemma}[theorem]{Lemma}
+\newtheorem{proposition}[theorem]{Proposition}
+\newtheorem{corollary}[theorem]{Corollary}
+\theoremstyle{definition}
+\newtheorem{example}[theorem]{Example}
+\theoremstyle{remark}
+\newtheorem{remark}[theorem]{Remark}
+\numberwithin{equation}{section}
+\newcommand{\E}{\mathbb E}
+\newcommand{\lcs}{\operatorname{LCS}}
+\newcommand{\Var}{\operatorname{Var}}
+\newcommand{\ind}{\mathbf{1}}
+\newcommand{\doi}[2]{\href{https://doi.org/#1}{\emph{#2}}}
+\setlength{\emergencystretch}{2em}
+\raggedbottom
+\title[Expected time of Myers's difference algorithm]{On the expected running time of\\ Myers's difference algorithm}
+\date{December 19, 2026}
+\subjclass[2020]{Primary 68W40, 68W32. Secondary 68R15, 60C05}
+\keywords{Difference algorithm, longest common subsequence, edit distance, average-case analysis, self-matching}
+\begin{document}
+\begin{abstract}
+Myers (1986) gave an $O(N+M+D^2)$ expected-time bound for his greedy
+difference algorithm on words of lengths $N,M$ at insertion-deletion
+distance $D$. The proof assigns a geometric law to the number of
+matches outside a planted alignment in a single extension. Even the
+mean can fail. Two random deletions from a biased binary word give
+a limiting mean of $7/3$ in place of $5/3$. For fair bits, adaptive
+selection of a starting point gives $2/3$ in place of $1$. We prove
+the overall bound by partitioning the search table along an optimal
+edit script. In the random-edit model the expected time is
+$\Theta(1+N+M+\E[D^2])$ when the collision probability is bounded
+away from one. With high probability over the first word, the time
+bound holds simultaneously for every second word. We also prove the
+bound for independent words conditioned on their exact longest
+common subsequence length under a fixed nondegenerate letter law.
+\end{abstract}
+\maketitle
+
+\input{sections/introduction}
+\input{sections/prior-work}
+\input{sections/search}
+\input{sections/counterexamples}
+\input{sections/deterministic}
+\input{sections/random-input}
+\input{sections/conditioned}
+\input{sections/sharpness}
+\input{sections/questions}
+\input{appendices/checks}
+\input{references}
+\end{document}

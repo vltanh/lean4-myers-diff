@@ -6,9 +6,12 @@
 *.fdb_latexmk
 *.synctex.gz
 
+/docs/paper/build/
+
 # Verification binaries and generated test results
-/paper/build/
+/scripts/finite/build/
 __pycache__/
 
 # Lean build products and dependencies
 /.lake/
+/notes/

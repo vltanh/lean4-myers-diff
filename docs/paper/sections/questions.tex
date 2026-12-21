@@ -1,0 +1,41 @@
+\section{Consequences and open questions}\label{sec:close}
+
+The geometric calculation makes two predictions at different scales.
+It specifies a mean for an individual extension and uses that mean
+to estimate the total running time. Theorems~\ref{thm:biased}
+and~\ref{thm:uniformlaw} refute the first prediction in opposite
+directions. Theorem~\ref{thm:det} makes the second prediction
+accessible by a different route. A large sum along one of the lists
+forces an almost complete self-matching of a long interval in each
+input. The simultaneous guarantee follows because one word alone
+can rule this out.
+
+\smallskip
+\noindent\emph{Off-alignment matches.}
+Let $X_{\rm all}$ count all successful comparisons outside the
+planted pairs, including the initial run. In the primary model, one
+precise interpretation of the numerical estimate on p.~260 of
+\cite{M} is
+\[
+       \E X_{\rm all}\ \le\
+           \frac{p}{1-p}\,\E\!\left[\binom{D+2}{2}\right].
+\]
+Is this inequality valid? A failure of \eqref{eq:geometric} in one
+state does not decide it. The estimate for $S-L$ controls a different
+quantity, and Proposition~\ref{prop:conditional} concerns a different
+sampling law.
+
+\smallskip
+\noindent\emph{Unbalanced lengths.}
+Can a partition adapted to the traversal in \cite{W} recover its
+stated expected $O(n_0+PD)$ bound under the precise assumptions of
+the primary model? The difficulty is to exploit the smaller parameter
+$P$ when the length discrepancy accounts for most of $D$.
+
+\smallskip
+\noindent\emph{Uniformity under conditioning.}
+In Theorem~\ref{thm:conditional} the constants depend on $q$ through
+both the tilted letter law and the probability of isolating an edit.
+Can the time bound be made uniform over all laws satisfying
+$p\le p_0<1$? In contrast to the primary model, the largest mass of
+the tilted law can approach one under this condition.

@@ -1,12 +1,16 @@
-import Myers.Product
+module
+
+public import Myers.Product
 
 /-! Independent matched columns and constraints on selected symbols. -/
+
+@[expose] public section
+
 namespace Myers.Columns
 open Finset
 noncomputable section
 variable {ι α : Type} [Fintype ι] [Fintype α] [Inhabited α]
 variable (w : Weights α)
-def collision := ∑ a, (w.q a)^2
 def Free (j : ι) (E : (ι → α) → Prop) :=
   ∀ x y, Apart j x y → E x → E y
 
@@ -20,9 +24,9 @@ lemma both (i j : ι) (ne : i ≠ j) (E : (ι → α) → Prop)
     (iid w ι).pr (fun x => E x ∧ x i = v ∧ x j = v) =
     (iid w ι).pr E * (w.q v)^2 := by
   have f : Free j (fun x => E x ∧ x i = v) :=
-    fun x y h a => ⟨ej x y h a.1,(h i ne).symm.trans a.2⟩
+    fun x y h a => ⟨ej x y h a.1, (h i ne).symm.trans a.2⟩
   simp_rw [← and_assoc]
-  rw [force w _ _ v f,force w _ _ v ei]
+  rw [force w _ _ v f, force w _ _ v ei]
   ring
 
 lemma same (i j : ι) (ne : i ≠ j) (E : (ι → α) → Prop)
@@ -31,7 +35,7 @@ lemma same (i j : ι) (ne : i ≠ j) (E : (ι → α) → Prop)
     (iid w ι).pr E * collision w := by
   classical
   have l := (iid w ι).fibers univ (fun x => x i) (fun x => E x ∧ x i = x j)
-  simp only [mem_univ,true_and] at l
+  simp only [mem_univ, true_and] at l
   rw [← l, collision, mul_sum]
   apply sum_congr rfl
   intro v _
@@ -53,9 +57,9 @@ lemma constrained (i j : ι) (ne : i ≠ j) (E : (ι → α) → Prop)
     (iid w ι).pr (fun x => E x ∧ clause i j c x) =
     (iid w ι).pr E * factor w c := by
   cases c with
-  | none => simpa [factor,clause] using same w i j ne E ei ej
+  | none => simpa [factor, clause] using same w i j ne E ei ej
   | some a =>
-    rw [factor,← both w i j ne E ei ej a]
+    rw [factor, ← both w i j ne E ei ej a]
     congr 1
     funext x
     apply propext
@@ -70,7 +74,7 @@ lemma test_free {u v : ℕ → ι} (c : ℕ → Option α) (S : Finset ℕ) {i :
     (h : ∀ t ∈ S, u t ≠ i ∧ v t ≠ i) : Free i (test u v c S) := by
   intro x y eq a t ht
   unfold clause
-  rw [← eq _ (h t ht).1,← eq _ (h t ht).2]
+  rw [← eq _ (h t ht).1, ← eq _ (h t ht).2]
   exact a t ht
 
 lemma independent (u v : ℕ → ι) (c : ℕ → Option α) (S : Finset ℕ)
@@ -89,11 +93,11 @@ lemma independent (u v : ℕ → ι) (c : ℕ → Option α) (S : Finset ℕ)
     have eq : test u v c (insert i S) =
         fun x => test u v c S x ∧ clause (u i) (v i) (c i) x := by
       funext x
-      simp [test,and_comm]
+      simp [test, and_comm]
     have inc : (↑S : Set ℕ) ⊆ ↑(insert i S) := fun _ ht => mem_insert_of_mem ht
-    rw [eq,constrained w _ _ (sep i i) _ (test_free c S (fun t ht =>
-      ⟨(b t ht).1,(sep i t).symm⟩)) (test_free c S (fun t ht =>
-      ⟨sep t i,(b t ht).2⟩)),ih (au.mono inc) (av.mono inc),prod_insert h,mul_comm]
+    rw [eq, constrained w _ _ (sep i i) _ (test_free c S (fun t ht =>
+      ⟨(b t ht).1, (sep i t).symm⟩)) (test_free c S (fun t ht =>
+      ⟨sep t i, (b t ht).2⟩)), ih (au.mono inc) (av.mono inc), prod_insert h, mul_comm]
 
 end
 end Myers.Columns

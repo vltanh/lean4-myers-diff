@@ -1,0 +1,161 @@
+\section{Independent strings conditioned on their exact LCS}\label{sec:cond}
+Let the two words be independently drawn from a fixed i.i.d.\ law $q$ having
+at least two positive masses. Why is Theorem~\ref{thm:main} insufficient?
+Conditioning on an exact LCS length can change even a one-letter marginal. For
+equal lengths, conditioning on $D=0$ gives each letter of the common word
+probability $q_x^2/p$. For positive distances one must additionally account for
+alignments of the same pair that overlap or have different lengths.
+
+Put
+\[
+ a=N-\ell,\quad b=M-\ell,\quad d=a+b,\quad
+ C_\ell=\binom Na\binom Mb,\quad q_x^*=q_x^2/p.
+\]
+A prescribed alignment of $\ell$ pairs succeeds with probability $p^\ell$. Given
+success, its matched letters are independent with law $q^*$ and the extra letters
+have law $q$, independently of the matched letters and of each other. Define
+$\alpha=\max_x\max(q_x,q_x^*)<1$ and use the constants of Lemma~\ref{lem:tail}
+for this $\alpha$. In this section $Z$ uses these constants.
+
+\subsection{The probability of an exact LCS length}
+A union bound on alignments will control the numerator of a conditional
+probability. The lower bound below ensures that the denominator cancels the
+principal factors of that union bound. The remaining penalty is at most
+exponential in $d$.
+
+\begin{lemma}\label{lem:volume}
+There are constants $K,C$ depending on $q$ such that, if $\ell\ge4Kd$,
+\[
+ C_\ell p^\ell e^{-Cd}\le \Pr(L=\ell)
+       \le\Pr(L\ge\ell)\le C_\ell p^\ell .
+\]
+\end{lemma}
+\begin{proof}
+The upper bound is the union bound over choices of the retained positions. For
+$d=0$ equality is immediate. Let $d\ge1$. We exhibit a family of alignments and
+bound below the probability that each is the unique optimum. Here an alignment is
+the set of matched pairs. The order of edits between two matches is immaterial.
+
+\emph{Counting alignments.} Choose $d$ distinct internal slots $g_1<\cdots<g_d$
+after matched letters, with $1\le g_i<\ell$ and $g_{i+1}-g_i\ge K$. Put one extra
+letter at each slot, choosing $a$ of the slots for $A$ and the rest for $B$. For
+integer $K\ge3$ their number is
+\[
+ \binom{\ell-1-(K-1)(d-1)}d\binom da
+        \ge \frac{(\ell/2)^d}{a!b!}\ge 4^{-d} C_\ell .
+\]
+The binomial count follows by replacing $g_i$ by $g_i-(i-1)(K-1)$.
+In the first binomial coefficient the smallest numerator factor is
+$\ell-1-K(d-1)\ge\ell/2$. The second inequality uses $N,M\le2\ell$.
+Given success of one such alignment, write $W$ for the common word of length
+$\ell$. Fix distinct letters $u,v$ of positive mass. Require each extra letter to
+be $v$ and both its matched neighbors in $W$ to be $u$. The conditional
+probability is $\beta^d$, where $\beta=(q_u^*)^2q_v>0$. The remaining coordinates
+of $W$ are independent with law $q^*$.
+
+\emph{A necessary condition for a competitor.} Compare the prescribed path with
+any different alignment of cost at most $d$. Cut at their shared matched pairs,
+including the start and end as boundaries. The costs in the pieces add, so in at
+least one differing piece the competitor spends at most the prescribed number $k$
+of edits. There is no shared matched pair in its interior. If $k=0$ the path is
+forced. If $k=1$, the length difference forces a single extra letter on the
+prescribed side. Moving that omission would require it to equal the adjacent
+matched letter in the direction of motion. This is impossible by the choice of
+$u,v$.
+
+Suppose $k\ge2$. The slots of this piece are consecutive, say $g_i,\ldots,g_j$
+with $j-i=k-1$. Consider the interval $I=(g_i,g_j]$ in $W$ of length $w\ge
+K(k-1)$. Of the $w$ corresponding letters in $A$, at most $k$ are unmatched by
+the competitor and at most $k$ are matched to extra letters of $B$. Each
+remaining letter at rank $x$ is matched to a base letter at rank $y$ with
+$|x-y|\le2k$. Indeed, measuring positions from the start of this piece, the
+competitor's coordinate difference is at most $k$ in absolute value, and the two
+prescribed extra-letter counts differ by at most $k$. At most $4k$ ranks $x$ near
+the ends of $I$ can thus match outside $I$.
+
+The remaining pairs inside $I$ avoid identical ranks because the paths have no
+common interior matched pair. Remove pairs touching any of the at most $2k$
+prescribed neighbor ranks in $I$, losing at most $4k$ further pairs. This leaves
+an ordered self-matching of size at least $w-10k$ entirely on unforced
+coordinates of $I$.
+
+\emph{Avoiding all such intervals.} Take $K\ge20/\varepsilon$. Then
+$10k\le\varepsilon w$. By the fixed-interval proof of Lemma~\ref{lem:tail}, the
+probability of such a matching is at most $e^{-cw}$ even with the neighbor
+letters fixed, since we use only free coordinates. The event depends on $r=j-i$
+consecutive blocks $(g_t,g_{t+1}]$, and these blocks are independent.
+
+Let $P_t$ be the probability of no such event within the first $t$ blocks, with
+$P_0=1$. If the first failure is at block $t$, some interval of the last $r$
+blocks fails and the first $t-r$ blocks are clean. For each $r$ these two
+necessary events are independent. Thus
+\[
+ P_t\ge P_{t-1}-\sum_{r=1}^t P_{t-r}e^{-cKr}.
+\]
+Increase $K$ until $\sum_{r\ge1}2^{r-1}e^{-cKr}\le1/2$. Induction gives $P_t\ge
+P_{t-1}/2$, since $P_{t-r}\le2^{r-1}P_{t-1}$. In particular
+$P_{d-1}\ge2^{-(d-1)}$.
+
+Each prescribed alignment is therefore the unique optimum with probability at
+least $p^\ell\beta^d 2^{-d}$. These events are disjoint for distinct alignments,
+and each forces $L=\ell$. Summing proves the lower bound with $C=\log(8/\beta)$.
+\end{proof}
+
+\subsection{From the alignment count to the running time}
+\begin{proof}[Proof of Theorem~\ref{thm:conditional}]
+If $\ell<4Kd$, both lengths are at most $(4K+1)d$, so \eqref{eq:det} gives
+$S-L=O_q(d^2)$ deterministically. Otherwise, a union bound over alignments and
+the conditional letter laws above give
+\[
+ \Pr(Z\ge z,L=\ell)\le C_\ell p^\ell N^2 e^{-cz}.
+\]
+Dividing by Lemma~\ref{lem:volume} shows that
+\[
+                  \Pr(Z\ge z\mid L=\ell)\le N^2 e^{Cd-cz}.
+\]
+In particular, choosing $z=(Cd+(k+2)\log(N+2))/c$ and applying
+\eqref{eq:master} proves the claimed tail bound. Integration yields
+$\E[Z\mid L=\ell]=O_q(d+\log(N+2))$. Thus
+\[
+             \E[S-L\mid L=\ell]=O_q(d^2+d\log(N+2)).
+\]
+Since $d\log(N+2)=O(d^2+N+1)$, Lemma~\ref{lem:time} gives
+\eqref{eq:cond}, including its lower bound.
+\end{proof}
+
+
+\subsection{The numerical estimate under conditioning}
+Myers derives a numerical upper estimate of
+$\binom{D+2}{2}p/(1-p)$ for matches outside the planted pairs in the primary
+model. He mentions only the same asymptotic results for the alternative model. We
+show why carrying the numerical estimate across would be incorrect. The case
+$D=1$ suffices.
+
+\begin{proposition}\label{prop:conditional}
+As the law ranges over finite alphabets, the ratio of $\E[S-L\mid L=n]$ to
+$3p/(1-p)$ on independent strings of lengths $n+1,n$ can be arbitrarily large,
+uniformly for $n\ge5$.
+\end{proposition}
+\begin{proof}
+Fix an integer $m\ge64$. Give two letters mass $1/m$ each and give $m(m-2)$ other
+letters mass $1/m^2$ each. Then $p=(3-2/m)/m^2$ and each of the two distinguished
+letters has $q^*$-mass greater than $1/3$. On $L=n$, $D=1$.
+
+For $0\le r\le n-2$, consider the alignment deleting $A_{r+1}$. Require that it
+succeeds, that its extra letter is one of the two distinguished letters $x$, and
+that $B_{r+1},B_{r+2}$ are the other distinguished letter and $x$, in that order.
+These events are disjoint over $r$ because their first mismatch is at $r+1$. Each
+has probability at least $p^n\,2/(9m)$. In the first state of layer one, the
+algorithm skips a letter of $B$ and gains at least one match. The other state
+finishes the deletion alignment. Thus $S-L\ge1$. Since $\Pr(L=n)\le(n+1)p^n$,
+\[
+ \E[S-L\mid L=n]\ge\frac{n-1}{n+1}\frac{2}{9m}
+       \ge\frac{4}{27m},\qquad \frac{3p}{1-p}\le\frac{9}{m^2-3}.
+\]
+The ratio diverges with $m$. To relate this to the work outside
+any one designated alignment, observe that a given matched pair is
+traversed at most once. Indeed, on returning to the same diagonal
+from $(i,j)$ to $(i+1,j+1)$, the new start has $U_{i+1,j+1}\ge F_{ij}$
+and both coordinates have increased. Thus at most $L$ of the $S$
+matches can belong to a designated alignment.
+\end{proof}
